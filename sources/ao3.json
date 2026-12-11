@@ -1,0 +1,142 @@
+{
+  "schema": 3,
+  "id": "ao3",
+  "name": "Archive of Our Own",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://archiveofourown.org",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": { "perHost": 1 },
+  "filters": [
+    { "id": "complete", "label": "Complete only", "type": "toggle", "var": "complete" },
+    { "id": "sort", "label": "Sort by", "type": "select", "var": "sort", "options": [
+      { "label": "Best match", "value": "_score" },
+      { "label": "Kudos", "value": "kudos_count" },
+      { "label": "Recently updated", "value": "revised_at" }
+    ] }
+  ],
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "/works/search?work_search%5Bquery%5D={query}&work_search%5Bsort_column%5D={sort}&work_search%5Bcomplete%5D={complete}&page={page}", "render": "html" } },
+        { "select": { "selector": "li.blurb", "as": "list", "fields": {
+          "id":     { "sel": "h4.heading a", "get": "attr", "attr": "href", "regex": "/works/(\\d+)", "group": 1 },
+          "title":  { "sel": "h4.heading a", "get": "text", "transform": ["collapseWs"] },
+          "url":    { "sel": "h4.heading a", "get": "attr", "attr": "href", "resolve": true },
+          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] },
+          "rating":  { "sel": "span.rating span.text", "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        { "request": { "url": "/works/{item.id}/navigate", "render": "html" } },
+        { "select": { "selector": "ol.chapter li a", "as": "list", "fields": {
+          "title": { "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "href", "resolve": true }
+        } } },
+        { "emit": { "as": "chapters" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "/works/{item.id}?view_adult=true", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": "h2.title", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] },
+          "summary": { "sel": ".summary .userstuff", "get": "text", "transform": ["collapseWs"] },
+          "rating":  { "sel": "dd.rating a.tag", "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "content": {
+      "pipeline": [
+        { "request": { "url": "/works/{item.id}?view_full_work=true&view_adult=true", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": "h2.title", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "select": { "selector": "[role=article] p", "as": "list", "fields": {
+          "text": { "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "assembleEpub": { "titleFrom": "title", "authorFrom": "author" } }
+      ]
+    }
+  },
+  "searchFilters": {
+    "search_path": "/works/search",
+    "fixed_params": {},
+    "query_param": "work_search[query]",
+    "sort_param": "work_search[sort_column]",
+    "fandom_param": "work_search[fandom_names]",
+    "character_param": "work_search[character_names]",
+    "complete_param": "work_search[complete]",
+    "complete_true_value": "T",
+    "complete_false_value": "F",
+    "word_min_param": "work_search[words_from]",
+    "word_max_param": "work_search[words_to]",
+    "rating_param": "work_search[rating_ids]",
+    "rating_ids": {
+      "Gen": "10",
+      "Teen": "11",
+      "Mature": "12",
+      "Explicit": "13",
+      "Not Rated": "9"
+    },
+    "warning_param": "work_search[archive_warning_ids][]",
+    "warning_ids": {
+      "Creator Chose Not To Use Archive Warnings": "14",
+      "No Archive Warnings Apply": "16",
+      "Graphic Depictions Of Violence": "17",
+      "Major Character Death": "18",
+      "Rape/Non-Con": "19",
+      "Underage": "20"
+    },
+    "sort_values": {
+      "kudos": "kudos_count",
+      "words": "word_count",
+      "hits": "hits",
+      "comments": "comments_count",
+      "updated": "revised_at",
+      "published": "created_at",
+      "bookmarks": "bookmarks_count"
+    },
+    "language_param": "work_search[language_id]",
+    "language_ids": {
+      "English": "en",
+      "Chinese": "zh",
+      "Spanish": "es",
+      "French": "fr",
+      "Russian": "ru",
+      "German": "de",
+      "Italian": "it",
+      "Portuguese": "ptBR",
+      "Polish": "pl",
+      "Japanese": "ja",
+      "Korean": "ko"
+    },
+    "category_param": "work_search[category_ids][]",
+    "category_ids": {
+      "Gen": "21",
+      "F/M": "22",
+      "F/F": "116",
+      "M/M": "23",
+      "Multi": "2246",
+      "Other": "24"
+    },
+    "crossover_param": "work_search[crossover]",
+    "crossover_true_value": "T",
+    "crossover_false_value": "F",
+    "revised_date_from_param": "work_search[revised_at]",
+    "hits_param": "work_search[hits]",
+    "kudos_param": "work_search[kudos_count]",
+    "bookmarks_param": "work_search[bookmarks_count]",
+    "comments_param": "work_search[comments_count]",
+    "relationship_param": "work_search[relationship_names]",
+    "additional_tags_param": "work_search[freeform_names]",
+    "excluded_tags_param": "work_search[excluded_tag_names]",
+    "autocomplete_paths": {}
+  }
+}
