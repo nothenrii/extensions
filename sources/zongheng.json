@@ -1,0 +1,69 @@
+{
+  "schema": 3,
+  "id": "zongheng",
+  "name": "Zongheng (纵横中文网)",
+  "kind": "fiction",
+  "lang": "zh-CN",
+  "baseUrl": "https://www.zongheng.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "https://search.zongheng.com/search/book?keyword={query}&pageNo={page}", "render": "json" } },
+        { "jsonSelect": { "path": "data.datas.list", "as": "list", "fields": {
+          "id": "bookId",
+          "title": { "path": "name", "transform": ["stripTags", "collapseWs"] },
+          "author": { "path": "authorName", "transform": ["stripTags", "collapseWs"] },
+          "coverPath": "coverUrl",
+          "cover": { "template": "https://static.zongheng.com/upload{coverPath}" },
+          "url": { "template": "https://www.zongheng.com/detail/{id}" },
+          "summary": { "path": "description", "transform": ["stripTags", "collapseWs"] },
+          "words": "totalWord",
+          "updated": "updateTime",
+          "tags": "cateFineName"
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "/detail/{item.id}", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": ".book-info--title span", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": ".author-info--name", "get": "text", "transform": ["collapseWs"] },
+          "summary": { "sel": "meta[name=\"og:description\"]", "get": "attr", "attr": "content", "regex": "观看小说：([\\s\\S]*?)\"?$", "group": 1, "transform": ["collapseWs"] },
+          "cover": { "sel": ".book-info--coverImage-img", "get": "attr", "attr": "src", "resolve": true },
+          "status": { "sel": ".book-info--tags .serialStatus", "get": "text", "transform": ["collapseWs"] },
+          "words": { "sel": ".book-info--nums > div:nth-child(4)", "get": "text", "transform": ["collapseWs"] },
+          "updated": { "sel": "meta[name=\"og:novel:update_time\"]", "get": "attr", "attr": "content" },
+          "tags": { "sel": ".book-info--tags span:not(.vip):not(.serialStatus)", "get": "text", "all": true, "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        { "request": { "url": "https://book.zongheng.com/showchapter/{item.id}.html", "render": "html" } },
+        { "select": { "selector": "ul.chapter-list li", "as": "list", "fields": {
+          "title": { "sel": "a", "get": "text", "transform": ["collapseWs"] },
+          "url": { "sel": "a", "get": "attr", "attr": "href", "regex": "/(\\d+)\\.html", "group": 1 },
+          "words": { "sel": "a", "get": "attr", "attr": "title", "regex": "字数：(\\d+)", "group": 1 },
+          "vip": { "get": "attr", "attr": "class", "regex": "\\bvip\\b" }
+        } } },
+        { "follow": { "urlFrom": "vip", "pipeline": [
+          { "jsonSelect": { "as": "one", "fields": { "locked": { "template": "1" } } } }
+        ] } },
+        { "emit": { "as": "chapters" } }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        { "request": { "url": "https://read.zongheng.com/chapter/{item.id}/{chapter.url}.html", "render": "html" } },
+        { "select": { "selector": ".reader-box > .content > p", "as": "list", "fields": {
+          "text": { "get": "text", "transform": ["collapseWs"] }
+        } } },
+        { "emit": { "as": "prose" } }
+      ]
+    }
+  }
+}
