@@ -15,7 +15,12 @@
           "title": "title",
           "author": "author",
           "cover": "image_link",
-          "url": "read_url"
+          "url": "read_url",
+          "summary": { "path": "intro", "transform": ["collapseWs"] },
+          "status": "is_over_txt",
+          "words": "words_num",
+          "updated": "update_time",
+          "tags": "category2_name"
         } } },
         { "emit": { "as": "results" } }
       ]
@@ -27,7 +32,11 @@
           "title": { "sel": ".book-information .title .txt", "get": "text", "transform": ["collapseWs"] },
           "author": { "sel": ".book-information .sub-title a", "get": "text", "transform": ["collapseWs"] },
           "summary": { "sel": ".book-introduction p.intro", "get": "text", "transform": ["collapseWs"] },
-          "cover": { "sel": ".book-information .wrap-pic img", "get": "attr", "attr": "src", "resolve": true }
+          "cover": { "sel": ".book-information .wrap-pic img", "get": "attr", "attr": "src", "resolve": true },
+          "status": { "sel": ".book-information .tags-wrap .qm-tag", "get": "text", "transform": ["collapseWs"] },
+          "words": { "sel": ".statistics-wrap .txt", "get": "text", "transform": ["collapseWs"] },
+          "updated": { "sel": ".update-info .update-time", "get": "text", "transform": ["collapseWs"] },
+          "tags": { "sel": ".book-information .tags-wrap .qm-tag a", "get": "text", "all": true, "transform": ["collapseWs"] }
         } } },
         { "emit": { "as": "work" } }
       ]
@@ -38,7 +47,8 @@
         { "jsonSelect": { "path": "data.chapters", "as": "list", "fields": {
           "title": { "path": "title", "transform": ["collapseWs"] },
           "url": "id",
-          "locked": "is_vip"
+          "locked": "is_vip",
+          "words": "words"
         } } },
         { "emit": { "as": "chapters" } }
       ]
