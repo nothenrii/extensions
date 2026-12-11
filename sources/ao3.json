@@ -33,7 +33,7 @@
       "pipeline": [
         { "request": { "url": "/works/{item.id}/navigate", "render": "html" } },
         { "select": { "selector": "ol.chapter li a", "as": "list", "fields": {
-          "title": { "get": "text", "transform": ["collapseWs"] },
+          "title": { "get": "text", "regex": "^\\s*\\d+\\.\\s*(.*)", "group": 1, "transform": ["collapseWs"] },
           "url": { "get": "attr", "attr": "href", "resolve": true }
         } } },
         { "emit": { "as": "chapters" } }
@@ -46,22 +46,21 @@
           "title": { "sel": "h2.title", "get": "text", "transform": ["collapseWs"] },
           "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] },
           "summary": { "sel": ".summary .userstuff", "get": "text", "transform": ["collapseWs"] },
-          "rating":  { "sel": "dd.rating a.tag", "get": "text", "transform": ["collapseWs"] }
+          "rating":  { "sel": "dd.rating a.tag", "get": "text", "transform": ["collapseWs"] },
+          "words":   { "sel": "dd.words", "get": "text", "transform": ["collapseWs"] },
+          "status":  { "sel": "dt.status", "get": "text", "transform": ["collapseWs"] },
+          "updated": { "sel": "dd.status", "get": "text", "transform": ["collapseWs"] }
         } } },
         { "emit": { "as": "work" } }
       ]
     },
-    "content": {
+    "chapterContent": {
       "pipeline": [
-        { "request": { "url": "/works/{item.id}?view_full_work=true&view_adult=true", "render": "html" } },
-        { "select": { "selector": "html", "as": "one", "fields": {
-          "title": { "sel": "h2.title", "get": "text", "transform": ["collapseWs"] },
-          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] }
-        } } },
+        { "request": { "url": "{chapter.url}?view_adult=true", "render": "html" } },
         { "select": { "selector": "[role=article] p", "as": "list", "fields": {
           "text": { "get": "text", "transform": ["collapseWs"] }
         } } },
-        { "assembleEpub": { "titleFrom": "title", "authorFrom": "author" } }
+        { "emit": { "as": "prose" } }
       ]
     }
   },
