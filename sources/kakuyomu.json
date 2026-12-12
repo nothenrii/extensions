@@ -1,0 +1,57 @@
+{
+  "schema": 3,
+  "id": "kakuyomu",
+  "name": "Kakuyomu (カクヨム)",
+  "kind": "fiction",
+  "lang": "ja",
+  "baseUrl": "https://kakuyomu.jp",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/search?q={query}&page={page}", "render": "html" } },
+      { "select": { "selector": "div:has(> h3 a[title][href^=\"/works/\"])", "as": "list", "fields": {
+        "id": { "sel": "h3 a[title]", "get": "attr", "attr": "href", "regex": "/works/(\\d+)", "group": 1 },
+        "title": { "sel": "h3 a[title]", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "h3 a[title]", "get": "attr", "attr": "href", "resolve": true },
+        "author": { "sel": "h3 a[href^=\"/users/\"]", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": "[class*=\"WeakText\"]", "get": "text", "transform": ["collapseWs"] },
+        "status": { "get": "text", "regex": "連載中|完結済" },
+        "words": { "sel": "[class*=\"WorkMetaBasicInformation\"]", "get": "text", "regex": "([\\d,]+)\\s*文字", "group": 1 },
+        "updated": { "sel": "time", "get": "attr", "attr": "datetime", "regex": "\\d{4}-\\d{2}-\\d{2}" },
+        "tags": { "sel": "a[href^=\"/tags/\"]", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/works/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "h1 a[title]", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": "div:has(> h1) a[href^=\"/users/\"]", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": "[class*=\"CollapseText\"]", "get": "text", "regex": "^([\\s\\S]*?)(?:…続きを読む)?$", "group": 1, "transform": ["collapseWs"] },
+        "status": { "sel": "main", "get": "text", "regex": "(連載中|完結済)\\s*全", "group": 1 },
+        "words": { "sel": "main", "get": "text", "regex": "全[\\d,]+話\\s*([\\d,]+)\\s*文字", "group": 1 },
+        "updated": { "sel": "time", "get": "attr", "attr": "datetime", "regex": "\\d{4}-\\d{2}-\\d{2}" }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/works/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "episode": { "sel": "a[href*=\"/episodes/\"]", "get": "attr", "attr": "href", "regex": "^/works/\\d+/episodes/\\d+" }
+      } } },
+      { "request": { "url": "{episode}/episode_sidebar", "render": "html" } },
+      { "select": { "selector": "li.widget-toc-episode a", "as": "list", "fields": {
+        "title": { "sel": ".widget-toc-episode-titleLabel", "get": "text", "transform": ["collapseWs"] },
+        "url": { "get": "attr", "attr": "href", "regex": "/works/\\d+/episodes/\\d+" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": ".widget-episodeBody p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}
