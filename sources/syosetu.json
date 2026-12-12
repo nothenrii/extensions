@@ -1,0 +1,59 @@
+{
+  "schema": 3,
+  "id": "syosetu",
+  "name": "Syosetu (小説家になろう)",
+  "kind": "fiction",
+  "lang": "ja",
+  "baseUrl": "https://ncode.syosetu.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "https://yomou.syosetu.com/search.php?word={query}&p={page}", "render": "html" } },
+      { "select": { "selector": "div.searchkekka_box", "as": "list", "fields": {
+        "id": { "sel": ".novel_h a.tl", "get": "attr", "attr": "href", "regex": "/(n\\w+)/", "group": 1 },
+        "title": { "sel": ".novel_h a.tl", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": ".novel_h a.tl", "get": "attr", "attr": "href" },
+        "author": { "sel": "a[href*=\"mypage.syosetu.com\"]", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": ".ex", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": "td.left", "get": "text", "regex": "連載中|完結済" },
+        "words": { "get": "text", "regex": "（([\\d,]+)文字）", "group": 1 },
+        "updated": { "get": "text", "regex": "最終更新日：(\\d{4}/\\d{2}/\\d{2})", "group": 1 },
+        "tags": { "sel": "a[href*=\"search.php?word=\"]", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/novelview/infotop/ncode/{item.id}/", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": ".p-infotop-title a", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": "dl.p-infotop-data", "get": "html", "regex": "作者名</dt>\\s*<dd[^>]*>([\\s\\S]*?)</dd>", "group": 1, "transform": ["stripTags", "collapseWs"] },
+        "summary": { "sel": "dl.p-infotop-data dd", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": ".p-infotop-type__type", "get": "text", "transform": ["collapseWs"] },
+        "words": { "sel": "dl.p-infotop-data", "get": "html", "regex": "([\\d,]+)文字", "group": 1 },
+        "updated": { "sel": "dl.p-infotop-data", "get": "html", "regex": "(?:最新掲載日|最終掲載日|掲載日)</dt>\\s*<dd[^>]*>\\s*(\\d{4}年\\s*\\d{2}月\\d{2}日)(?![\\s\\S]*(?:最新掲載日|最終掲載日)</dt>)", "group": 1 }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "paginate": { "page": { "from": 1 }, "max": 100, "pipeline": [
+        { "request": { "url": "/{item.id}/?p={page}", "render": "html" } },
+        { "select": { "selector": ".p-eplist__sublist a.p-eplist__subtitle", "as": "list", "fields": {
+          "title": { "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "href", "regex": "/n\\w+/\\d+/" }
+        } } }
+      ] } },
+      { "select": { "selector": "html:has(div.p-novel__body)", "as": "list", "fields": {
+        "title": { "sel": "h1.p-novel__title", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "meta[property=\"og:url\"]", "get": "attr", "attr": "content", "regex": "/n\\w+/" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": ".p-novel__body .p-novel__text p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}
