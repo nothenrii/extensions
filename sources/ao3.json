@@ -136,6 +136,10 @@
     "relationship_param": "work_search[relationship_names]",
     "additional_tags_param": "work_search[freeform_names]",
     "excluded_tags_param": "work_search[excluded_tag_names]",
-    "autocomplete_paths": {}
+    "autocomplete_paths": {
+      "fandom": "/autocomplete/fandom",
+      "character": "/autocomplete/character",
+      "relationship": "/autocomplete/relationship"
+    }
   }
 }
