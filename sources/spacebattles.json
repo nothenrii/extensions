@@ -1,0 +1,54 @@
+{
+  "schema": 3,
+  "id": "spacebattles",
+  "name": "SpaceBattles",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://forums.spacebattles.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/search/1/?t=post&c[threadmark_categories][0]=1&c[title_only]=1&o=relevance&g=1&q={query}", "render": "html" } },
+      { "select": { "selector": "ol.block-body > li.block-row", "as": "list", "fields": {
+        "id": { "sel": "h3.contentRow-title > a", "get": "attr", "attr": "href", "regex": "/threads/([^/]+)/", "group": 1 },
+        "title": { "sel": "h3.contentRow-title > a", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "h3.contentRow-title > a", "get": "attr", "attr": "href", "resolve": true },
+        "author": { "get": "attr", "attr": "data-author" },
+        "summary": { "sel": ".contentRow-snippet", "get": "text", "transform": ["collapseWs"] },
+        "words": { "sel": "a.wordcount", "get": "attr", "attr": "data-word_count" },
+        "updated": { "sel": ".contentRow-minor time", "get": "attr", "attr": "data-date-string" },
+        "tags": { "sel": ".js-tagList a.tagItem", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/threads/{item.id}/threadmarks?per_page=25", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "h1.p-title-value", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": ".structItem--threadmark", "get": "attr", "attr": "data-content-author" },
+        "summary": { "sel": ".threadmarkListingHeader-extraInfo .bbWrapper", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": ".threadmarkListingHeader-stats", "get": "html", "regex": "<dt>Status</dt>\\s*<dd>([^<]+)</dd>", "group": 1, "transform": ["trim"] },
+        "tags": { "sel": ".threadmarkListingHeader-tags a.tagItem", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "paginate": { "page": { "from": 1 }, "max": 50, "pipeline": [
+        { "request": { "url": "/threads/{item.id}/threadmarks?per_page=200&page={page}", "render": "html" } },
+        { "select": { "selector": ".block-body--threadmarkBody.category-1 .structItem--threadmark", "as": "list", "fields": {
+          "title": { "sel": ".structItem-title a[data-preview-url]", "get": "text", "transform": ["collapseWs"] },
+          "url": { "sel": ".structItem-title a[data-preview-url]", "get": "attr", "attr": "data-preview-url" },
+          "words": { "sel": ".structItem-cell--meta dd", "get": "text", "transform": ["trim"] }
+        } } }
+      ] } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": ".threadmarkPreview .bbWrapper", "as": "list", "splitLines": true, "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}

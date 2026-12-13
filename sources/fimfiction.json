@@ -1,0 +1,56 @@
+{
+  "schema": 3,
+  "id": "fimfiction",
+  "name": "Fimfiction",
+  "kind": "fanfic",
+  "lang": "en",
+  "baseUrl": "https://www.fimfiction.net",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/stories?q={query}&page={page}", "render": "html" } },
+      { "select": { "selector": ".story_content_box", "as": "list", "fields": {
+        "id": { "sel": "a.story_name", "get": "attr", "attr": "href", "regex": "/story/(\\d+)", "group": 1 },
+        "title": { "sel": "a.story_name", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "a.story_name", "get": "attr", "attr": "href", "resolve": true },
+        "cover": { "sel": ".story_container__story_image img", "get": "attr", "attr": "src" },
+        "author": { "sel": ".author", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": ".description-text", "get": "text", "transform": ["collapseWs"] },
+        "rating": { "sel": "[class*=\"content-rating-\"]", "get": "text", "transform": ["trim"] },
+        "status": { "sel": ".chapters-footer [class*=\"completed-status-\"]", "get": "text", "transform": ["collapseWs"] },
+        "words": { "sel": ".chapters-footer .word_count", "get": "text", "transform": ["collapseWs"] },
+        "tags": { "sel": ".story-tags li", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/story/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "meta[property=\"og:title\"]", "get": "attr", "attr": "content", "transform": ["collapseWs"] },
+        "author": { "sel": ".story_container .author", "get": "text", "transform": ["collapseWs"] },
+        "cover": { "sel": "meta[property=\"og:image\"]", "get": "attr", "attr": "content" },
+        "summary": { "sel": ".story_container .description-text", "get": "text", "transform": ["collapseWs"] },
+        "rating": { "sel": ".story_container [class*=\"content-rating-\"]", "get": "text", "transform": ["trim"] },
+        "status": { "sel": ".story_container [class*=\"completed-status-\"]", "get": "text", "transform": ["collapseWs"] },
+        "words": { "sel": ".story_container .chapters-footer .word_count", "get": "text", "transform": ["collapseWs"] },
+        "tags": { "sel": ".story_container .story-tags li", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/story/{item.id}", "render": "html" } },
+      { "select": { "selector": ".story_container .chapters li .title-box", "as": "list", "fields": {
+        "title": { "sel": ".chapter-title", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": ".chapter-title", "get": "attr", "attr": "href" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": "#chapter-body p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}
