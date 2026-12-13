@@ -6,61 +6,237 @@
   "lang": "en",
   "baseUrl": "https://archiveofourown.org",
   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
-  "rateLimit": { "perHost": 1 },
+  "rateLimit": {
+    "perHost": 1
+  },
   "filters": [
-    { "id": "complete", "label": "Complete only", "type": "toggle", "var": "complete" },
-    { "id": "sort", "label": "Sort by", "type": "select", "var": "sort", "options": [
-      { "label": "Best match", "value": "_score" },
-      { "label": "Kudos", "value": "kudos_count" },
-      { "label": "Recently updated", "value": "revised_at" }
-    ] }
+    {
+      "id": "complete",
+      "label": "Complete only",
+      "type": "toggle",
+      "var": "complete"
+    },
+    {
+      "id": "sort",
+      "label": "Sort by",
+      "type": "select",
+      "var": "sort",
+      "options": [
+        {
+          "label": "Best match",
+          "value": "_score"
+        },
+        {
+          "label": "Kudos",
+          "value": "kudos_count"
+        },
+        {
+          "label": "Recently updated",
+          "value": "revised_at"
+        }
+      ]
+    }
   ],
   "capabilities": {
     "search": {
       "pipeline": [
-        { "request": { "url": "/works/search?work_search%5Bquery%5D={query}&work_search%5Bsort_column%5D={sort}&work_search%5Bcomplete%5D={complete}&page={page}", "render": "html" } },
-        { "select": { "selector": "li.blurb", "as": "list", "fields": {
-          "id":     { "sel": "h4.heading a", "get": "attr", "attr": "href", "regex": "/works/(\\d+)", "group": 1 },
-          "title":  { "sel": "h4.heading a", "get": "text", "transform": ["collapseWs"] },
-          "url":    { "sel": "h4.heading a", "get": "attr", "attr": "href", "resolve": true },
-          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] },
-          "rating":  { "sel": "span.rating span.text", "get": "text", "transform": ["collapseWs"] }
-        } } },
-        { "emit": { "as": "results" } }
+        {
+          "request": {
+            "url": "/works/search?work_search%5Bquery%5D={query}&work_search%5Bsort_column%5D={sort}&work_search%5Bcomplete%5D={complete}&page={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li.blurb",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "h4.heading a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/works/(\\d+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h4.heading a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h4.heading a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "author": {
+                "sel": "a[rel=author]",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "rating": {
+                "sel": "span.rating span.text",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "dd.chapters",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
       ]
     },
     "chapters": {
       "pipeline": [
-        { "request": { "url": "/works/{item.id}/navigate", "render": "html" } },
-        { "select": { "selector": "ol.chapter li a", "as": "list", "fields": {
-          "title": { "get": "text", "regex": "^\\s*\\d+\\.\\s*(.*)", "group": 1, "transform": ["collapseWs"] },
-          "url": { "get": "attr", "attr": "href", "resolve": true }
-        } } },
-        { "emit": { "as": "chapters" } }
+        {
+          "request": {
+            "url": "/works/{item.id}/navigate",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "ol.chapter li a",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "regex": "^\\s*\\d+\\.\\s*(.*)",
+                "group": 1,
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
       ]
     },
     "details": {
       "pipeline": [
-        { "request": { "url": "/works/{item.id}?view_adult=true", "render": "html" } },
-        { "select": { "selector": "html", "as": "one", "fields": {
-          "title": { "sel": "h2.title", "get": "text", "transform": ["collapseWs"] },
-          "author": { "sel": "a[rel=author]", "get": "text", "transform": ["collapseWs"] },
-          "summary": { "sel": ".summary .userstuff", "get": "text", "transform": ["collapseWs"] },
-          "rating":  { "sel": "dd.rating a.tag", "get": "text", "transform": ["collapseWs"] },
-          "words":   { "sel": "dd.words", "get": "text", "transform": ["collapseWs"] },
-          "status":  { "sel": "dt.status", "get": "text", "transform": ["collapseWs"] },
-          "updated": { "sel": "dd.status", "get": "text", "transform": ["collapseWs"] }
-        } } },
-        { "emit": { "as": "work" } }
+        {
+          "request": {
+            "url": "/works/{item.id}?view_adult=true",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h2.title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "a[rel=author]",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": ".summary .userstuff",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "rating": {
+                "sel": "dd.rating a.tag",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "words": {
+                "sel": "dd.words",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "status": {
+                "sel": "dt.status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "updated": {
+                "sel": "dd.status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
       ]
     },
     "chapterContent": {
       "pipeline": [
-        { "request": { "url": "{chapter.url}?view_adult=true", "render": "html" } },
-        { "select": { "selector": "[role=article] p", "as": "list", "fields": {
-          "text": { "get": "text", "transform": ["collapseWs"] }
-        } } },
-        { "emit": { "as": "prose" } }
+        {
+          "request": {
+            "url": "{chapter.url}?view_adult=true",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "[role=article] p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
       ]
     }
   },
