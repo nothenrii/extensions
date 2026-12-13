@@ -1,0 +1,53 @@
+{
+  "schema": 3,
+  "id": "honeyfeed",
+  "name": "Honeyfeed",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.honeyfeed.fm",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/search/novel_title?k={query}&page={page}", "render": "html" } },
+      { "select": { "selector": ".novel-unit-type-h.row", "as": "list", "fields": {
+        "id": { "sel": ".wrap-novel-links a[href^=\"/novels/\"]", "get": "attr", "attr": "href", "regex": "/novels/(\\d+)", "group": 1 },
+        "title": { "sel": "h3.novel-name", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": ".wrap-novel-links a[href^=\"/novels/\"]", "get": "attr", "attr": "href", "resolve": true },
+        "cover": { "sel": ".wrap-image-unit-novel img", "get": "attr", "attr": "src" },
+        "author": { "sel": ".wrap-user a.text-underline", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": ".wrap-novel-description", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": ".wrap-publish-status", "get": "text", "transform": ["collapseWs"] },
+        "updated": { "sel": ".information-unit-novel", "get": "text", "regex": "Updated:\\s*([A-Z][a-z]{2} \\d{1,2}, \\d{4})", "group": 1 },
+        "tags": { "sel": ".genre-unit-novel", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/novels/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "meta[property=\"og:title\"]", "get": "attr", "attr": "content", "transform": ["collapseWs"] },
+        "author": { "sel": "span.text-break-all.f14", "get": "text", "transform": ["collapseWs"] },
+        "cover": { "sel": ".wrap-img-novel-mask img", "get": "attr", "attr": "src" },
+        "summary": { "sel": ".wrap-novel-body", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": "span.pr8", "get": "text", "transform": ["collapseWs"] },
+        "tags": { "sel": "div.mt8 > div.wrap-novel-genres a", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/novels/{item.id}/chapters", "render": "html" } },
+      { "select": { "selector": "#wrap-chapter .list-chapter .list-group-item a[href^=\"/chapters/\"]", "as": "list", "fields": {
+        "title": { "sel": "div.text-break-word", "get": "text", "transform": ["collapseWs"] },
+        "url": { "get": "attr", "attr": "href" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": ".wrap-body p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}

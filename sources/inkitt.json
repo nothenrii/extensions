@@ -1,0 +1,52 @@
+{
+  "schema": 3,
+  "id": "inkitt",
+  "name": "Inkitt",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.inkitt.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/api/2/search/title?q={query}&page={page}", "render": "json" } },
+      { "jsonSelect": { "path": "stories", "as": "list", "fields": {
+        "id": "id",
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "url": { "template": "https://www.inkitt.com/stories/{id}" },
+        "author": "user.name",
+        "cover": "cover.url",
+        "summary": { "path": "teaser", "transform": ["collapseWs"] },
+        "words": "words_count"
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/api/stories/{item.id}", "render": "json" } },
+      { "jsonSelect": { "as": "one", "fields": {
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "author": "user.name",
+        "cover": "cover_url",
+        "rating": "content_is_18_plus",
+        "genre1": "category_one",
+        "genre2": "category_two",
+        "tags": { "template": "{genre1}\n{genre2}" }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/api/stories/{item.id}", "render": "json" } },
+      { "jsonSelect": { "path": "chapters", "as": "list", "fields": {
+        "title": { "path": "name", "transform": ["collapseWs"] },
+        "url": "chapter_number"
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "/stories/{item.id}/chapters/{chapter.url}", "render": "html" } },
+      { "select": { "selector": "#chapterText > p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}

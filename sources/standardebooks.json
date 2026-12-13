@@ -1,0 +1,55 @@
+{
+  "schema": 3,
+  "id": "standardebooks",
+  "name": "Standard Ebooks",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://standardebooks.org",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "/ebooks?query={query}&page={page}&per-page=24", "render": "html" } },
+        { "select": { "selector": "ol.ebooks-list > li[typeof=\"schema:Book\"]", "as": "list", "fields": {
+          "id": { "get": "attr", "attr": "about" },
+          "title": { "sel": "p > a > span[property=\"schema:name\"]", "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "about", "resolve": true },
+          "author": { "sel": "p.author span[property=\"schema:name\"]", "get": "text", "all": true, "transform": ["collapseWs"] },
+          "cover": { "sel": "img", "get": "attr", "attr": "src", "resolve": true }
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "{item.id}", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": "h1[property=\"schema:name\"]", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": "header a[property=\"schema:author\"] span[property=\"schema:name\"]", "get": "text", "transform": ["collapseWs"] },
+          "cover": { "sel": "img[src$=\"/cover.jpg\"]", "get": "attr", "attr": "src", "resolve": true },
+          "summary": { "sel": "div[property=\"schema:description\"] p", "get": "text", "all": true, "transform": ["trim"] },
+          "words": { "sel": "meta[property=\"schema:wordCount\"]", "get": "attr", "attr": "content" },
+          "tags": { "sel": "ul.tags li a", "get": "text", "all": true, "transform": ["trim"] }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        { "request": { "url": "{item.id}/text", "render": "html" } },
+        { "select": { "selector": "nav#toc a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"]):not([href$=\"halftitlepage\"])", "as": "list", "fields": {
+          "title": { "get": "text", "transform": ["collapseWs"] },
+          "url": { "get": "attr", "attr": "href", "regex": "text/(.+)$", "group": 1 }
+        } } },
+        { "emit": { "as": "chapters" } }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        { "request": { "url": "{item.id}/text/{chapter.url}", "render": "html" } },
+        { "select": { "selector": "main p", "as": "list", "fields": { "text": { "get": "text", "transform": ["collapseWs"] } } } },
+        { "emit": { "as": "prose" } }
+      ]
+    }
+  }
+}

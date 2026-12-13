@@ -1,0 +1,218 @@
+{
+  "schema": 3,
+  "id": "naver-challenge",
+  "name": "Naver Challenge League (챌린지리그)",
+  "kind": "fiction",
+  "lang": "ko",
+  "baseUrl": "https://novel.naver.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/search?keyword={query}&section=challenge&target=all&page={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "ul.default_list li.item",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "a.link",
+                "get": "attr",
+                "attr": "href",
+                "regex": "novelId=(\\d+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "span.title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "span.author",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a.link",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/challenge/list?novelId={item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "div.section_area_info h2.title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "div.section_area_info div.info_group span.item a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "div.section_area_info span.thumbnail img",
+                "get": "attr",
+                "attr": "src"
+              },
+              "summary": {
+                "sel": "#summaryText",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "status": {
+                "sel": "div.section_area_info div.info_top div.info_group",
+                "get": "text",
+                "regex": "(완결|연재)",
+                "group": 1
+              },
+              "tags": {
+                "sel": "a.tag[href*=\"target=tag\"]",
+                "get": "text",
+                "all": true,
+                "regex": "#?([^\\n#]+)",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 100,
+            "lastPage": "last",
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/challenge/list?novelId={item.id}&order=Oldest&page={page}",
+                  "render": "html"
+                }
+              },
+              {
+                "select": {
+                  "selector": "html",
+                  "as": "one",
+                  "fields": {
+                    "last": {
+                      "sel": "div.default_paging a:last-of-type",
+                      "get": "attr",
+                      "attr": "href",
+                      "regex": "page=(\\d+)",
+                      "group": 1
+                    }
+                  }
+                }
+              },
+              {
+                "select": {
+                  "selector": "ul.list_type2 li.volumeComment",
+                  "as": "list",
+                  "fields": {
+                    "title": {
+                      "sel": "p.subj",
+                      "get": "text",
+                      "regex": "^\\s*(?:UP\\s+)?([\\s\\S]+?)\\s*$",
+                      "group": 1,
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": {
+                      "sel": "a.list_item",
+                      "get": "attr",
+                      "attr": "href",
+                      "regex": "volumeNo=(\\d+)",
+                      "group": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/challenge/detail?novelId={item.id}&volumeNo={chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "div.detail_view_content p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              }
+            },
+            "splitLines": true
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

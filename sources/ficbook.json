@@ -1,0 +1,57 @@
+{
+  "schema": 3,
+  "id": "ficbook",
+  "name": "Книга Фанфиков (Ficbook)",
+  "kind": "fiction",
+  "lang": "ru",
+  "baseUrl": "https://ficbook.net",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/find-fanfics-846555?title={query}&p={page}", "render": "html" } },
+      { "select": { "selector": "article.fanfic-inline", "as": "list", "fields": {
+        "id": { "sel": "h3.fanfic-inline-title a", "get": "attr", "attr": "href", "regex": "/readfic/([^/?#]+)", "group": 1 },
+        "title": { "sel": "h3.fanfic-inline-title a", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "h3.fanfic-inline-title a", "get": "attr", "attr": "href", "regex": "^/readfic/[^/?#]+", "resolve": true },
+        "author": { "sel": "dl.fanfic-inline-info a[href^=\"/authors/\"]", "get": "text", "transform": ["collapseWs"] },
+        "rating": { "sel": ".fanfic-badges .ds-label[class*=\"ds-label-rating-\"]", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": ".fanfic-badges .ds-label[class*=\"ds-label-status-\"]", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": ".fanfic-description", "get": "text", "transform": ["collapseWs"] },
+        "updated": { "get": "text", "regex": "Дата обновления:\\s*(\\d{2}\\.\\d{2}\\.\\d{4})", "group": 1 },
+        "tags": { "sel": "div.tags > a.tag", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/readfic/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "h1", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": "a[itemprop=\"author\"]", "get": "text", "transform": ["collapseWs"] },
+        "summary": { "sel": "div[itemprop=\"description\"]", "get": "text", "transform": ["collapseWs"] },
+        "rating": { "sel": ".ds-label[class*=\"ds-label-rating-\"]", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": ".ds-label[class*=\"ds-label-status-\"]", "get": "text", "transform": ["collapseWs"] },
+        "tags": { "sel": "div.tags > a", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/readfic/{item.id}", "render": "html" } },
+      { "select": { "selector": "li.part", "as": "list", "fields": {
+        "title": { "sel": ".part-title h3", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "a.part-link", "get": "attr", "attr": "href", "regex": "^/readfic/[^#?]+" }
+      } } },
+      { "select": { "selector": "html:has(#content)", "as": "list", "fields": {
+        "title": { "sel": "h1", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "link[rel=\"canonical\"]", "get": "attr", "attr": "href", "regex": "/readfic/[^#?]+" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": "#content", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["trim"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}

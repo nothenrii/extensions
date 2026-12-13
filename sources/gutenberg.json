@@ -1,0 +1,42 @@
+{
+  "schema": 3,
+  "id": "gutenberg",
+  "name": "Project Gutenberg",
+  "kind": "book",
+  "lang": "en",
+  "baseUrl": "https://www.gutenberg.org",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        { "request": { "url": "/ebooks/search/?query={query}", "render": "html" } },
+        { "select": { "selector": "li.booklink", "as": "list", "fields": {
+          "id": { "sel": "a.link", "get": "attr", "attr": "href", "regex": "/ebooks/(\\d+)", "group": 1 },
+          "title": { "sel": "span.title", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": "span.subtitle", "get": "text", "transform": ["collapseWs"] },
+          "url": { "sel": "a.link", "get": "attr", "attr": "href", "resolve": true },
+          "cover": { "sel": "img.cover-thumb", "get": "attr", "attr": "src", "resolve": true }
+        } } },
+        { "emit": { "as": "results" } }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        { "request": { "url": "/ebooks/{item.id}", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "title": { "sel": "td[itemprop=headline]", "get": "text", "transform": ["collapseWs"] },
+          "author": { "sel": "h1#book_title", "get": "text", "regex": " by (.+)$", "group": 1, "transform": ["collapseWs"] },
+          "summary": { "sel": "div.summary-text-container", "get": "text", "transform": ["collapseWs"] },
+          "cover": { "sel": "meta[property=\"og:image\"]", "get": "attr", "attr": "content" }
+        } } },
+        { "emit": { "as": "work" } }
+      ]
+    },
+    "content": {
+      "pipeline": [
+        { "request": { "url": "/ebooks/{item.id}.epub3.images", "render": "binary" } },
+        { "emit": { "as": "epub" } }
+      ]
+    }
+  }
+}

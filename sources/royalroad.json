@@ -1,0 +1,53 @@
+{
+  "schema": 3,
+  "id": "royalroad",
+  "name": "Royal Road",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.royalroad.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/fictions/search?title={query}&page={page}", "render": "html" } },
+      { "select": { "selector": "div.fiction-list-item", "as": "list", "fields": {
+        "id": { "sel": "h2.fiction-title a", "get": "attr", "attr": "href", "regex": "/fiction/(\\d+)", "group": 1 },
+        "title": { "sel": "h2.fiction-title a", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "h2.fiction-title a", "get": "attr", "attr": "href", "resolve": true },
+        "cover": { "sel": "figure img", "get": "attr", "attr": "src" },
+        "summary": { "sel": "div[id^=\"description-\"]", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": "div.margin-bottom-10", "get": "html", "regex": ">\\s*(ONGOING|COMPLETED|HIATUS|INACTIVE|STUB|DROPPED)\\s*<", "group": 1 },
+        "updated": { "sel": ".stats time", "get": "attr", "attr": "datetime" },
+        "tags": { "sel": "a.fiction-tag", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/fiction/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "div.fic-title h1", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": "div.fic-title h4 a[href^=\"/profile/\"]", "get": "text", "transform": ["collapseWs"] },
+        "cover": { "sel": "div.fic-header img.thumbnail", "get": "attr", "attr": "src" },
+        "summary": { "sel": "div.description", "get": "text", "transform": ["collapseWs"] },
+        "status": { "sel": "div.fiction-info", "get": "html", "regex": ">\\s*(ONGOING|COMPLETED|HIATUS|INACTIVE|STUB|DROPPED)\\s*<", "group": 1 },
+        "rating": { "sel": "div.text-center.font-red-sunglo ul.list-inline", "get": "text", "transform": ["collapseWs"] },
+        "tags": { "sel": "div.fiction-info a.fiction-tag", "get": "text", "all": true, "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/fiction/{item.id}", "render": "json", "jsonRegex": "window\\.chapters = (\\[.*?\\]);" } },
+      { "jsonSelect": { "as": "list", "fields": {
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "url": "url"
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": "div.chapter-inner p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}
