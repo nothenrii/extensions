@@ -13,6 +13,7 @@ import {
   checkSearch,
   chapterText,
   findBlockMarkers,
+  findDuplicateParagraphs,
   findRepeatedBoilerplate,
 } from './checks.ts';
 import { loadEngine, type Deps, type FetchRequest } from './engine.ts';
@@ -74,6 +75,12 @@ test('clean: nav links repeated top and bottom are caught', () => {
 test('clean: a short line repeated three times is caught, twice is not', () => {
   assert.equal(findRepeatedBoilerplate(['Advertisement', 'x y z', 'Advertisement']).length, 0);
   assert.equal(findRepeatedBoilerplate(['Advertisement', 'a', 'Advertisement', 'b', 'Advertisement']).length, 1);
+});
+
+test('duplicates: a long paragraph scraped twice is caught; short repeats are not', () => {
+  const p = 'The tide came in faster than anyone in the village expected that night.';
+  assert.deepEqual(findDuplicateParagraphs([p, 'Then silence.', p]).length, 1);
+  assert.deepEqual(findDuplicateParagraphs(['Yes.', 'Yes.', 'No.']), []);
 });
 
 // ── End to end through the reader engine, offline ──────────────────────────
@@ -148,4 +155,8 @@ test('engine: an invalid source document fails validation', async () => {
   const r = await runSource(engine, { ...source, baseUrl: 'not a url' }, fixtureDeps());
   assert.equal(r.ok, false);
   assert.match(r.failure ?? '', /^validate:/);
+});
+
+test('fixtures: the good chapter has no duplicated paragraphs', () => {
+  assert.deepEqual(findDuplicateParagraphs(json('good-chapter.json')), []);
 });

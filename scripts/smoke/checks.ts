@@ -91,3 +91,16 @@ export function checkClean(paragraphs: string[]): CheckResult {
   const issues = [...blocks.map((b) => `block page: ${b}`), ...nav.map((n) => `repeated nav: ${n}`)];
   return issues.length === 0 ? { ok: true, detail: 'clean' } : { ok: false, detail: issues.join('; ') };
 }
+
+/** Prose paragraphs (40+ chars) that appear more than once: the scraper
+ * caught the same block twice, or a nested selector matched parent and child. */
+export function findDuplicateParagraphs(paragraphs: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const raw of paragraphs) {
+    const p = raw.trim().replace(/\s+/g, ' ');
+    if ([...p].length >= 40) {
+      counts.set(p, (counts.get(p) ?? 0) + 1);
+    }
+  }
+  return [...counts].filter(([, n]) => n > 1).map(([p, n]) => `"${p.slice(0, 60)}…" x${n}`);
+}

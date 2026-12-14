@@ -41,7 +41,7 @@ export interface SourceReport {
   };
   /** First failing stage and why (null when ok). */
   failure: string | null;
-  work?: { id: string; title: string; chapters: number; chapterUrl?: string };
+  work?: { id: string; title: string; chapters: number; chapterUrl?: string; chapterTitles?: string[] };
   excerpt?: string;
   /** Full chapter text, for the checker; not written to the JSON report. */
   sampleText?: string;
@@ -69,8 +69,14 @@ function errText(err: unknown): string {
 interface Chapter1 {
   title: string;
   chapterCount: number;
+  /** First ten and last chapter titles, in the order the reader shows them. */
+  chapterTitles?: string[];
   chapterUrl?: string;
   paragraphs: string[];
+}
+
+function sampleTitles(titles: string[]): string[] {
+  return titles.length <= 11 ? titles : [...titles.slice(0, 10), `… (${titles.length - 11} more)`, titles[titles.length - 1]];
 }
 
 /** Details + chapter list + first chapter, the way the app's dslSource does it. */
@@ -99,6 +105,7 @@ async function readFirstChapter(engine: Engine, doc: SourceDoc, rawId: string, d
     return {
       title,
       chapterCount: refs.length,
+      chapterTitles: sampleTitles(refs.map((r) => r.title)),
       chapterUrl: first.url,
       paragraphs: prose.as === 'prose' ? prose.paragraphs : [],
     };
@@ -116,6 +123,7 @@ async function readFirstChapter(engine: Engine, doc: SourceDoc, rawId: string, d
     return {
       title: title || story.title,
       chapterCount: story.chapters.length,
+      chapterTitles: sampleTitles(story.chapters.map((c) => c.title)),
       chapterUrl: firstReal ? `epub#${firstReal.number}` : undefined,
       paragraphs: firstReal?.paragraphs ?? [],
     };
@@ -185,7 +193,13 @@ export async function runSource(engine: Engine, raw: unknown, deps: Deps): Promi
     const length = checkLength(text);
     const clean = checkClean(ch.paragraphs);
     report.checks = { search: report.checks.search, details, length, clean };
-    report.work = { id: result.id, title: ch.title, chapters: ch.chapterCount, chapterUrl: ch.chapterUrl };
+    report.work = {
+      id: result.id,
+      title: ch.title,
+      chapters: ch.chapterCount,
+      chapterUrl: ch.chapterUrl,
+      chapterTitles: ch.chapterTitles,
+    };
     report.excerpt = text.slice(0, 200);
     report.sampleText = text;
     const failed = (['details', 'length', 'clean'] as const).find((k) => !report.checks[k]!.ok);
