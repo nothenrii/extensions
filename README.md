@@ -36,3 +36,16 @@ writes `review/smoke-<date>.json` (chapter samples go to the gitignored
 with a bot check fail with the reason `blocked: bot check`; the script never
 tries to get past one. It tries up to three search results per source, so one
 deleted or locked work doesn't fail the source; the first failure is reported.
+
+## Source checker and nightly fix loop
+
+- `checklists/source.md`: what a good source looks like (HARD items measured by
+  the smoke report and `npx tsx scripts/sample-stats.ts <sample>`; SOFT items judged).
+- `agents/source-checker.md`: read-only checker (`tools: Read, Bash`). Install it
+  with `mkdir -p .claude/agents && git mv agents/source-checker.md .claude/agents/`.
+  It writes only `review/verdicts/<date>/<id>.txt`.
+- `scripts/fix-loop.sh [ids…]`: smoke, then for each failed source (skipping
+  bot checks, rate limits and logins) branch `fix/source-<id>`, run
+  `/omnia-create-source` in "fix the <id> source" mode via `claude -p`, rerun
+  smoke, run the checker, and commit with the before/after in the body.
+  `PUSH=1` pushes the branch. It never merges and refuses to run on `main`.
