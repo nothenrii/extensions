@@ -11,3 +11,28 @@ https://raw.githubusercontent.com/nothenrii/extensions/main/index.min.json
 
 Add or update sources with `/omnia-create-source` in Claude Code, or with the
 source tool described in omniaReader's `docs/AUTHORING-SOURCES.md`.
+
+## Smoke test
+
+`scripts/smoke.ts` runs every `sources/<id>.json` through the reader app's own
+engine (imported from omniaReader's `apps/reader`, not copied) and checks:
+
+- search for a common term (per language) returns 1 or more results
+- details give a title, and the chapter list isn't empty
+- the first chapter's text is over 2,000 characters
+- that text has no Cloudflare / "enable JavaScript" page and no repeated nav lines
+
+```sh
+npm install
+# the engine needs omniaReader's dependencies once: (cd ../omniaReader && npm ci)
+OMNIA_READER_DIR=../omniaReader npm run smoke             # all sources
+OMNIA_READER_DIR=../omniaReader npm run smoke -- ao3      # one source
+npm test                                                  # offline unit tests (fixtures)
+```
+
+`OMNIA_READER_DIR` defaults to `../mugenPage`, then `../omniaReader`. The run
+writes `review/smoke-<date>.json` (chapter samples go to the gitignored
+`review/samples/<date>/`) and exits 1 if any source fails. Sites that answer
+with a bot check fail with the reason `blocked: bot check`; the script never
+tries to get past one. It tries up to three search results per source, so one
+deleted or locked work doesn't fail the source; the first failure is reported.
