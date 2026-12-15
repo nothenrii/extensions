@@ -1,0 +1,213 @@
+{
+  "schema": 3,
+  "id": "ffn",
+  "name": "FanFiction.Net",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.fanfiction.net",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "searchFilters": {
+    "search_path": "/search/",
+    "fixed_params": { "ready": "1", "type": "story" },
+    "query_param": "keywords",
+    "page_param": "ppage",
+    "fandom_param": "categoryid",
+    "character_params": ["characterid1", "characterid2", "characterid3", "characterid4"],
+    "options_paths": {
+      "fandoms": "/search/",
+      "characters": "/search/?categoryid={fandom}&ready=1&type=story"
+    },
+    "complete_param": "statusid",
+    "complete_true_value": "2",
+    "complete_false_value": "1",
+    "crossover_param": "formatid",
+    "crossover_true_value": "1",
+    "crossover_false_value": "2",
+    "rating_param": "censorid",
+    "rating_ids": { "Gen": "1", "Teen": "3", "Mature": "4", "Explicit": "4" },
+    "sort_param": "sort",
+    "sort_values": { "relevance": "0", "updated": "dateupdate", "published": "datesubmit" },
+    "language_param": "languageid",
+    "language_ids": {
+      "English": "1",
+      "Spanish": "2",
+      "French": "3",
+      "German": "4",
+      "Portuguese": "8",
+      "Russian": "10",
+      "Italian": "9",
+      "Polish": "13",
+      "Indonesian": "32",
+      "Chinese": "43"
+    },
+    "word_bucket_param": "words",
+    "word_buckets": [
+      { "label": "< 1K", "id": "1" },
+      { "label": "< 5K", "id": "2" },
+      { "label": "5K+", "id": "3" },
+      { "label": "10K+", "id": "4" },
+      { "label": "30K+", "id": "5" },
+      { "label": "50K+", "id": "6" },
+      { "label": "150K+", "id": "7" },
+      { "label": "300K+", "id": "8" }
+    ],
+    "genre_param": "genreid1",
+    "genre_param_2": "genreid2",
+    "genre_ids": {
+      "Adventure": "6",
+      "Angst": "10",
+      "Crime": "18",
+      "Drama": "4",
+      "Family": "19",
+      "Fantasy": "7",
+      "Friendship": "21",
+      "General": "1",
+      "Horror": "8",
+      "Humor": "3",
+      "Hurt/Comfort": "20",
+      "Mystery": "9",
+      "Parody": "12",
+      "Poetry": "5",
+      "Romance": "2",
+      "Sci-Fi": "13",
+      "Spiritual": "15",
+      "Supernatural": "14",
+      "Suspense": "11",
+      "Tragedy": "16",
+      "Western": "17"
+    },
+    "autocomplete_paths": {}
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/search/?keywords={query}&ready=1&type=story&ppage={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "div.z-list",
+            "as": "list",
+            "fields": {
+              "id": { "sel": "a.stitle", "get": "attr", "attr": "href", "regex": "/s/(\\d+)/", "group": 1 },
+              "title": { "sel": "a.stitle", "get": "text", "transform": ["collapseWs"] },
+              "url": { "sel": "a.stitle", "get": "attr", "attr": "href", "resolve": true },
+              "author": { "sel": "a[href^=\"/u/\"]", "get": "text", "transform": ["collapseWs"] },
+              "cover": { "sel": "img.cimage[data-original]", "get": "attr", "attr": "data-original", "resolve": true },
+              "summary": { "sel": "div.z-indent", "get": "html", "regex": "^([\\s\\S]*?)<div", "group": 1, "transform": ["stripTags", "collapseWs"] },
+              "rating": { "sel": "div.z-padtop2", "get": "text", "regex": "Rated:\\s*(\\S+)", "group": 1 },
+              "chapterCount": { "sel": "div.z-padtop2", "get": "text", "regex": "Chapters:\\s*(\\d+)", "group": 1 },
+              "words": { "sel": "div.z-padtop2", "get": "text", "regex": "Words:\\s*([\\d,]+)", "group": 1 },
+              "updated": { "sel": "div.z-padtop2", "get": "text", "regex": "(?:Updated|Published):\\s*([^-]+?)\\s*(?:-|$)", "group": 1 },
+              "status": { "sel": "div.z-padtop2", "get": "text", "regex": "Complete$" }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/s/{item.id}/1/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": { "sel": "#profile_top b.xcontrast_txt", "get": "text", "transform": ["collapseWs"] },
+              "author": { "sel": "#profile_top a.xcontrast_txt[href^=\"/u/\"]", "get": "text", "transform": ["collapseWs"] },
+              "cover": { "sel": "#profile_top img.cimage", "get": "attr", "attr": "src", "resolve": true },
+              "summary": { "sel": "#profile_top > div.xcontrast_txt", "get": "text", "transform": ["collapseWs"] },
+              "rating": { "sel": "#profile_top a[target=rating]", "get": "text", "transform": ["collapseWs"] },
+              "status": { "sel": "#profile_top span.xgray", "get": "text", "regex": "Status:\\s*(\\w+)", "group": 1 },
+              "words": { "sel": "#profile_top span.xgray", "get": "text", "regex": "Words:\\s*([\\d,]+)", "group": 1 },
+              "updated": { "sel": "#profile_top span.xgray", "get": "text", "regex": "(?:Updated|Published):\\s*([^-]+?)\\s*-", "group": 1 }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/s/{item.id}/1/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "span > select[name=chapter] > option",
+            "as": "list",
+            "fields": {
+              "title": { "get": "text", "regex": "^\\s*\\d+\\.\\s*([\\s\\S]*)", "group": 1, "transform": ["collapseWs"] },
+              "url": { "get": "attr", "attr": "value" }
+            }
+          }
+        },
+        {
+          "select": {
+            "selector": "html:not(:has(select[name=chapter], option))",
+            "as": "list",
+            "fields": {
+              "title": { "sel": "#profile_top b.xcontrast_txt", "get": "text", "transform": ["collapseWs"] },
+              "url": { "sel": "link[rel=canonical]", "get": "attr", "attr": "href", "regex": "/s/\\d+/(1)/", "group": 1 }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/s/{item.id}/{chapter.url}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "#storytext p",
+            "as": "list",
+            "fields": {
+              "text": { "get": "text", "transform": ["collapseWs"] }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}
