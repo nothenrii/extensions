@@ -37,7 +37,7 @@
     "chapters": {
       "pipeline": [
         { "request": { "url": "{item.id}/text", "render": "html" } },
-        { "select": { "selector": "nav#toc a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"]):not([href$=\"halftitlepage\"])", "as": "list", "fields": {
+        { "select": { "selector": "nav#toc a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"]):not([href$=\"halftitlepage\"]):not([href*=\"text/epigraph\"]):not([href*=\"text/dedication\"])", "as": "list", "fields": {
           "title": { "get": "text", "transform": ["collapseWs"] },
           "url": { "get": "attr", "attr": "href", "regex": "text/(.+)$", "group": 1 }
         } } },
