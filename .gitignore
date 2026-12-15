@@ -1,2 +1,5 @@
 node_modules/
 review/samples/
+review/shadow.log
+review/.rounds
+review/ESCALATE.md
