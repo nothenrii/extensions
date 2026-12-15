@@ -37,7 +37,7 @@
     "chapters": {
       "pipeline": [
         { "request": { "url": "{item.id}/text", "render": "html" } },
-        { "select": { "selector": "nav#toc a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"]):not([href$=\"halftitlepage\"]):not([href*=\"text/epigraph\"]):not([href*=\"text/dedication\"])", "as": "list", "fields": {
+        { "select": { "selector": "nav#toc li:has(> a[href$=\"halftitlepage\"]) > ol li:not(:has(> ol)) > a, nav#toc li:has(> a[href$=\"halftitlepage\"]) ~ li li:not(:has(> ol)) > a, nav#toc li:has(> a[href$=\"halftitlepage\"]) ~ li:not(:has(> ol)) > a:not([href$=\"colophon\"]):not([href$=\"uncopyright\"]), nav#toc:not(:has(a[href$=\"halftitlepage\"])) li:not(:has(> ol)) > a:not([href$=\"titlepage\"]):not([href$=\"imprint\"]):not([href$=\"colophon\"]):not([href$=\"uncopyright\"])", "as": "list", "fields": {
           "title": { "get": "text", "transform": ["collapseWs"] },
           "url": { "get": "attr", "attr": "href", "regex": "text/(.+)$", "group": 1 }
         } } },
