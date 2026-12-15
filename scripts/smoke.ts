@@ -5,6 +5,10 @@
  *   npm run smoke                       # all sources
  *   npm run smoke -- ao3 royalroad      # just these
  *   npm run smoke -- --date 2026-12-14  # name the report for a given night
+ *   SMOKE_ORIGIN=mac npm run smoke -- --only ao3,royalroad   # rerun a list from the Mac
+ *
+ * SMOKE_ORIGIN (mac|box) labels where the run came from, because bot checks
+ * depend on the IP. It goes into the report JSON ("origin") and the summary line.
  *
  * Writes review/smoke-<date>.json (and chapter samples, gitignored, under
  * review/samples/<date>/) and exits 1 if any source fails.
@@ -17,25 +21,10 @@ import { execFileSync } from 'node:child_process';
 import { loadEngine, REPO_ROOT } from './smoke/engine.ts';
 import { makeNodeDeps } from './smoke/nodeDeps.ts';
 import { runSource, type SourceReport } from './smoke/runSource.ts';
+import { parseArgs, parseOrigin, unknownIds } from './smoke/args.ts';
 
 const PER_SOURCE_TIMEOUT_MS = 420_000;
 const CONCURRENCY = 6;
-
-function parseArgs(argv: string[]): { date: string; ids: string[] } {
-  let date = new Date().toISOString().slice(0, 10);
-  const ids: string[] = [];
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--date') {
-      date = argv[++i];
-    } else {
-      ids.push(argv[i]);
-    }
-  }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new Error(`--date must be YYYY-MM-DD, got "${date}"`);
-  }
-  return { date, ids };
-}
 
 function gitHead(dir: string): string | null {
   try {
@@ -67,15 +56,21 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 
 async function main(): Promise<number> {
   const { date, ids } = parseArgs(process.argv.slice(2));
-  const engine = await loadEngine();
+  const origin = parseOrigin(process.env.SMOKE_ORIGIN);
   const dir = resolve(REPO_ROOT, 'sources');
-  const files = readdirSync(dir)
-    .filter((f) => f.endsWith('.json'))
-    .filter((f) => ids.length === 0 || ids.includes(f.replace(/\.json$/, '')))
-    .sort();
-  if (files.length === 0) {
-    throw new Error(`no sources matched ${ids.join(', ')}`);
+  const all = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+  const missing = unknownIds(ids, all);
+  if (missing.length > 0) {
+    throw new Error(`no sources/<id>.json for: ${missing.join(', ')}`);
   }
+  const files = all
+    .filter((id) => ids.length === 0 || ids.includes(id))
+    .sort()
+    .map((id) => `${id}.json`);
+  if (files.length === 0) {
+    throw new Error('no sources found');
+  }
+  const engine = await loadEngine();
 
   const reports = await mapLimit(files, CONCURRENCY, async (file): Promise<SourceReport> => {
     const id = file.replace(/\.json$/, '');
@@ -105,6 +100,8 @@ async function main(): Promise<number> {
 
   const summary = {
     date,
+    origin,
+    only: ids.length > 0 ? ids : null,
     ranAt: new Date().toISOString(),
     engine: { dir: engine.dir, commit: gitHead(engine.dir) },
     total: reports.length,
@@ -115,7 +112,7 @@ async function main(): Promise<number> {
   const out = resolve(REPO_ROOT, 'review', `smoke-${date}.json`);
   writeFileSync(out, `${JSON.stringify(summary, null, 2)}\n`);
 
-  console.log(`\n${summary.passed}/${summary.total} sources passed → ${out}`);
+  console.log(`\n[origin: ${origin}] ${summary.passed}/${summary.total} sources passed → ${out}`);
   console.log('| source | search | details | >2000 chars | clean | result |');
   console.log('|---|---|---|---|---|---|');
   for (const r of reports) {

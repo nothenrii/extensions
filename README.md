@@ -30,6 +30,19 @@ OMNIA_READER_DIR=../omniaReader npm run smoke -- ao3      # one source
 npm test                                                  # offline unit tests (fixtures)
 ```
 
+`--only <id,id,…>` runs just those sources (same as listing them; unknown ids
+are an error). `SMOKE_ORIGIN=mac|box` labels the run in the report
+(`"origin"`) and the summary line, so a Mac rerun of sources that are
+IP-blocked on the box is easy to tell apart. Rerun the box's bot-checked
+sources from the Mac with:
+
+```sh
+cd ~/Documents/projects/extensions && SMOKE_ORIGIN=mac OMNIA_READER_DIR=../omniaReader npx tsx scripts/smoke.ts --only alternatehistory,ao3,asianfanfics,ficbook,fimfiction,honeyfeed,inkitt,royalroad,spacebattles
+```
+
+That writes `review/smoke-<date>.json` too, so it replaces a same-day box report
+in that checkout.
+
 `OMNIA_READER_DIR` defaults to `../mugenPage`, then `../omniaReader`. The run
 writes `review/smoke-<date>.json` (chapter samples go to the gitignored
 `review/samples/<date>/`) and exits 1 if any source fails. Sites that answer
