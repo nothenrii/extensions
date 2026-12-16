@@ -1,13 +1,16 @@
 # Extensions
 
-Sources for Omnia Reader. The app installs `index.min.json` by URL:
+Sources for MugenPage, the web novel and EPUB reader at [mugenpage.com](https://mugenpage.com).
+
+To use them, open **Browse** in the phone app, choose **Add source list from URL** and paste:
 
 ```text
 https://raw.githubusercontent.com/nothenrii/extensions/main/index.min.json
 ```
 
-- `sources/<id>.json`: one readable file per source. Edit these.
-- `index.min.json`: generated. Don't edit by hand.
+MugenPage isn't affiliated with any of the sites these sources read. Stories belong to their authors.
 
-Add or update sources with `/omnia-create-source` in Claude Code, or with the
-source tool described in omniaReader's `docs/AUTHORING-SOURCES.md`.
+## Files
+
+- `sources/<id>.json`: one readable file per source. Edit these.
+- `index.min.json`: the list the app installs. It's generated from `sources/`, so don't edit it by hand.
