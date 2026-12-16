@@ -204,7 +204,7 @@
           "request": {
             "url": "/wp-admin/admin-ajax.php",
             "method": "POST",
-            "body": "action=nd_getchapters&mygrr=0&mypostid={item.id}"
+            "body": "action=nd_getchapters&mygrr=0&mygrpfilter={item.chapterSource}&mypostid={item.id}"
           }
         },
         {
@@ -230,6 +230,42 @@
         {
           "emit": {
             "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterSources": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/wp-admin/admin-ajax.php",
+            "method": "POST",
+            "body": "action=nd_getgroupnovel&mygrr=0&mypostid={item.id}"
+          }
+        },
+        {
+          "select": {
+            "selector": ".sp_grouptable li",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "input.grp-filter-attr",
+                "get": "attr",
+                "attr": "value"
+              },
+              "title": {
+                "sel": "label",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapterSources"
           }
         }
       ]
