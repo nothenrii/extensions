@@ -1,0 +1,63 @@
+{
+  "schema": 3,
+  "id": "wetried",
+  "name": "WeTried Translations",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://wetriedtls.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": { "perHost": 0.5 },
+  "challenge": { "mode": "auto" },
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "https://api.wetriedtls.com/query?series_type=Novel&query_string={query}&orderBy=created_at&order=desc&status=All&page={page}&perPage=20&adult=false&language=en", "render": "json" } },
+      { "jsonSelect": { "path": "data", "as": "list", "fields": {
+        "id": "id",
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "slug": "series_slug",
+        "url": { "template": "https://wetriedtls.com/series/{slug}" },
+        "cover": "thumbnail",
+        "summary": { "path": "description", "transform": ["stripTags", "collapseWs"] },
+        "status": "status",
+        "updated": "free_chapters.0.created_at",
+        "chapterCount": "meta.chapters_count"
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "https://api.wetriedtls.com/series/{item.id}", "render": "json" } },
+      { "jsonSelect": { "as": "one", "fields": {
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "author": "author",
+        "cover": "thumbnail",
+        "summary": { "path": "description", "transform": ["stripTags", "collapseWs"] },
+        "status": "status"
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "paginate": { "max": 10, "lastPage": "last", "pipeline": [
+        { "request": { "url": "https://api.wetriedtls.com/chapters/{item.id}?page={page}&perPage=1000&query=&order=asc", "render": "json" } },
+        { "jsonSelect": { "as": "one", "fields": { "last": "meta.last_page" } } },
+        { "jsonSelect": { "path": "data", "as": "list", "fields": {
+          "name": "chapter_name", "sub": "chapter_title", "slug": "chapter_slug", "series": "series.series_slug",
+          "title": { "template": "{name} {sub}", "transform": ["collapseWs"] },
+          "url": { "template": "https://wetriedtls.com/series/{series}/{slug}" }
+        } } }
+      ] } },
+      { "request": { "url": "https://api.wetriedtls.com/chapters/{item.id}/paid?query=&order=asc", "render": "json" } },
+      { "jsonSelect": { "path": "data", "as": "list", "fields": {
+        "name": "chapter_name", "sub": "chapter_title", "slug": "chapter_slug", "series": "series.series_slug",
+        "title": { "template": "{name} {sub}", "transform": ["collapseWs"] },
+        "url": { "template": "https://wetriedtls.com/series/{series}/{slug}" },
+        "locked": { "template": "1" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}" } },
+      { "select": { "selector": "article.reader-article p", "as": "list", "fields": { "text": { "get": "text", "transform": ["collapseWs"] } } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}
