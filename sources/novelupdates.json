@@ -38,6 +38,17 @@
   "challenge": {
     "mode": "auto"
   },
+  "chapterText": {
+    "find": true,
+    "wrongText": true,
+    "share": true,
+    "addresses": true,
+    "sites": {
+      "lightnovelstranslations.com": ".text_story",
+      "novelping.com": "#chr-content",
+      "novelarrow.com": "#chr-content"
+    }
+  },
   "capabilities": {
     "search": {
       "pipeline": [
@@ -263,8 +274,7 @@
         },
         {
           "emit": {
-            "as": "prose",
-            "findText": true
+            "as": "prose"
           }
         }
       ]
