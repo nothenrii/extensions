@@ -263,7 +263,8 @@
         },
         {
           "emit": {
-            "as": "prose"
+            "as": "prose",
+            "findText": true
           }
         }
       ]
