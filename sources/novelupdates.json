@@ -270,6 +270,41 @@
         }
       ]
     },
+    "chapterLinks": {
+      "pageSize": 15,
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?p={item.id}&pg={page}"
+          }
+        },
+        {
+          "select": {
+            "selector": "#myTable a.chp-release",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "attr",
+                "attr": "title",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
     "chapterContent": {
       "pipeline": [
         {
