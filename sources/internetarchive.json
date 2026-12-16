@@ -1,0 +1,44 @@
+{
+  "schema": 3,
+  "id": "internetarchive",
+  "name": "Internet Archive",
+  "kind": "book",
+  "lang": "en",
+  "baseUrl": "https://archive.org",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/advancedsearch.php?q=%28title%3A%28{query}%29+OR+creator%3A%28{query}%29%29+AND+mediatype%3Atexts+AND+format%3AEPUB+AND+date%3A%5B*+TO+1930-12-31%5D+AND+-collection%3Ainlibrary+AND+-collection%3Aprintdisabled+AND+-collection%3Adigitallibraryindia+AND+-access-restricted-item%3Atrue&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=date&fl%5B%5D=description&fl%5B%5D=subject&rows=50&page={page}&output=json", "render": "json" } },
+      { "jsonSelect": { "path": "response.docs", "as": "list", "fields": {
+        "id": "identifier",
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "author": "creator",
+        "url": { "template": "https://archive.org/details/{id}" },
+        "cover": { "template": "https://archive.org/services/img/{id}" },
+        "summary": { "path": "description", "transform": ["stripTags", "decodeEntities", "collapseWs"] },
+        "tags": "subject"
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/metadata/{item.id}", "render": "json" } },
+      { "jsonSelect": { "path": "metadata", "as": "one", "fields": {
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "author": "creator",
+        "summary": { "path": "description", "transform": ["stripTags", "decodeEntities", "collapseWs"] },
+        "tags": "subject",
+        "ident": "identifier",
+        "cover": { "template": "https://archive.org/services/img/{ident}" }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "content": { "pipeline": [
+      { "request": { "url": "/details/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "file": { "sel": "a[href^=\"/download/\"][href$=\".epub\"]:not([href$=\"_lcp.epub\"])", "get": "attr", "attr": "href" }
+      } } },
+      { "request": { "url": "{file}", "render": "binary" } },
+      { "emit": { "as": "epub" } }
+    ] }
+  }
+}
