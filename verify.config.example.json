@@ -1,0 +1,9 @@
+{
+  "mode": "shadow",
+  "gates": [
+    "npm run lint",
+    { "cmd": "npm test", "when_changed": ["src/**", "package.json"] }
+  ],
+  "verdicts": ["review/verdict.txt"],
+  "max_rounds": 3
+}
