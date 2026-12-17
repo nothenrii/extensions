@@ -1,0 +1,12 @@
+{
+  "name": "omnia-extensions",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "tsx scripts/smoke.ts",
+    "test": "tsx --test scripts/smoke/*.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

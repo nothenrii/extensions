@@ -1,0 +1,43 @@
+{
+  "schema": 3,
+  "id": "fixture",
+  "name": "Fixture Fiction",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://fixture.example.org",
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/search?q={query}&page={page}", "render": "html" } },
+      { "select": { "selector": "div.hit", "as": "list", "fields": {
+        "id": { "sel": "a.t", "get": "attr", "attr": "href", "regex": "/novels/(\\d+)", "group": 1 },
+        "title": { "sel": "a.t", "get": "text", "transform": ["collapseWs"] },
+        "url": { "sel": "a.t", "get": "attr", "attr": "href", "resolve": true },
+        "author": { "sel": "span.a", "get": "text" }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/novels/{item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "meta[property=\"og:title\"]", "get": "attr", "attr": "content" },
+        "author": { "sel": "span.author", "get": "text" }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "chapters": { "pipeline": [
+      { "request": { "url": "/novels/{item.id}/chapters", "render": "html" } },
+      { "select": { "selector": "ul.toc a", "as": "list", "fields": {
+        "title": { "get": "text", "transform": ["collapseWs"] },
+        "url": { "get": "attr", "attr": "href" }
+      } } },
+      { "emit": { "as": "chapters" } }
+    ] },
+    "chapterContent": { "pipeline": [
+      { "request": { "url": "{chapter.url}", "render": "html" } },
+      { "select": { "selector": "div.prose p", "as": "list", "fields": {
+        "text": { "get": "text", "transform": ["collapseWs"] }
+      } } },
+      { "emit": { "as": "prose" } }
+    ] }
+  }
+}

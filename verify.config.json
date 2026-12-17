@@ -1,0 +1,6 @@
+{
+  "mode": "shadow",
+  "gates": [{ "cmd": "npm test" }],
+  "verdicts": [],
+  "max_rounds": 3
+}

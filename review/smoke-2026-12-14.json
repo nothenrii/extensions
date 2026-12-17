@@ -1,0 +1,576 @@
+{
+  "date": "2026-12-14",
+  "ranAt": "2026-12-14T16:26:32.705Z",
+  "engine": {
+    "dir": "/workspace/verify-loops/repos/mugenPage",
+    "commit": "ef47d5f"
+  },
+  "total": 17,
+  "passed": 7,
+  "failed": [
+    "alternatehistory",
+    "ao3",
+    "asianfanfics",
+    "ficbook",
+    "fimfiction",
+    "honeyfeed",
+    "inkitt",
+    "royalroad",
+    "spacebattles",
+    "standardebooks"
+  ],
+  "sources": [
+    {
+      "id": "alternatehistory",
+      "name": "AlternateHistory.com",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.alternatehistory.com/forum/search/1/?t=post&c[threadmark_categories][0]=1&c[title_only]=1&o=relevance&g=1&q=love (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://www.alternatehistory.com/forum/search/1/?t=post&c[threadmark_categories][0]=1&c[title_only]=1&o=relevance&g=1&q=love (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 111
+    },
+    {
+      "id": "ao3",
+      "name": "Archive of Our Own",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "TimeoutError: The operation was aborted due to timeout"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: TimeoutError: The operation was aborted due to timeout",
+      "notes": [],
+      "durationMs": 30022
+    },
+    {
+      "id": "asianfanfics",
+      "name": "Asianfanfics",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.asianfanfics.com/htmx/browse/search?q=love&page=1 (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://www.asianfanfics.com/htmx/browse/search?q=love&page=1 (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 128
+    },
+    {
+      "id": "ficbook",
+      "name": "Книга Фанфиков (Ficbook)",
+      "ok": false,
+      "query": "любовь",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://ficbook.net/find-fanfics-846555?title=%D0%BB%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C&p=1 (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://ficbook.net/find-fanfics-846555?title=%D0%BB%D1%8E%D0%B1%D0%BE%D0%B2%D1%8C&p=1 (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 117
+    },
+    {
+      "id": "fimfiction",
+      "name": "Fimfiction",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.fimfiction.net/stories?q=love&page=1 (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://www.fimfiction.net/stories?q=love&page=1 (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 113
+    },
+    {
+      "id": "gutenberg",
+      "name": "Project Gutenberg",
+      "ok": true,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "25 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"Pride and Prejudice\", 69 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "167922 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [],
+      "durationMs": 2740,
+      "work": {
+        "id": "1342",
+        "title": "Pride and Prejudice",
+        "chapters": 69,
+        "chapterUrl": "epub#1",
+        "chapterTitles": [
+          "The Project Gutenberg eBook of Pride and Prejudice",
+          "PRIDE. and PREJUDICE",
+          "Chapter I.",
+          "I hope Mr. Bingley will like it. CHAPTER II.",
+          "He rode a black horse. CHAPTER III.",
+          "CHAPTER IV.",
+          "CHAPTER V.",
+          "CHAPTER VI.",
+          "A note for Miss Bennet. CHAPTER VII.",
+          "Covering a screen. CHAPTER VIII.",
+          "… (58 more)",
+          "THE FULL PROJECT GUTENBERG™ LICENSE"
+        ]
+      },
+      "excerpt": "Title: Pride and Prejudice\n\nAuthor: Jane Austen\n\nRelease date: June 1, 1998 [eBook #1342]\n Most recently updated: September 29, 2026\n\nLanguage: English\n\nOther information and formats: www.gutenberg.or"
+    },
+    {
+      "id": "honeyfeed",
+      "name": "Honeyfeed",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.honeyfeed.fm/search/novel_title?k=love&page=1 (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://www.honeyfeed.fm/search/novel_title?k=love&page=1 (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 67
+    },
+    {
+      "id": "inkitt",
+      "name": "Inkitt",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "10 result(s)"
+        },
+        "details": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.inkitt.com/stories/427413/chapters/2 (HTTP 403) — not bypassed"
+        },
+        "length": null,
+        "clean": null
+      },
+      "failure": "work 427413: blocked: bot check / Cloudflare challenge at https://www.inkitt.com/stories/427413/chapters/2 (HTTP 403) — not bypassed",
+      "notes": [
+        "work 427413: blocked: bot check / Cloudflare challenge at https://www.inkitt.com/stories/427413/chapters/2 (HTTP 403) — not bypassed"
+      ],
+      "durationMs": 3012
+    },
+    {
+      "id": "kakuyomu",
+      "name": "Kakuyomu (カクヨム)",
+      "ok": true,
+      "query": "異世界",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "20 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"カピバラに転生したので湯につかっていたら、森の主と呼ばれていました 〜働きすぎた僕は、もう頑張りません〜\", 43 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "2290 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [],
+      "durationMs": 6194,
+      "work": {
+        "id": "11054822666709953923",
+        "title": "カピバラに転生したので湯につかっていたら、森の主と呼ばれていました 〜働きすぎた僕は、もう頑張りません〜",
+        "chapters": 43,
+        "chapterUrl": "/works/11054822666709953923/episodes/11054822666710018363",
+        "chapterTitles": [
+          "第1話 湯けむりと大きなねずみ",
+          "第2話 かけ湯をしてからどうぞ",
+          "第3話 何もしないという仕事",
+          "第4話 のぼせた子狼",
+          "第5話 狐の親子とぬる湯",
+          "第6話 供え物",
+          "第7話 湯で泳がない",
+          "第8話 岩亀の甲羅",
+          "第9話 泥は落としてから",
+          "第10話 湯の底の明かり",
+          "… (32 more)",
+          "第41話 地面が揺れる"
+        ]
+      },
+      "excerpt": "寒い。\n\n最初に思ったのは、それだけだった。\n\n目を開けると、背の高い草が目の前をふさいでいる。草の先には、白い霜がついていた。\n\n起き上がろうとして、僕は首を傾げた。なんだか、地面がやけに近いんだ。\n\n見下ろすと、茶色い毛に覆われた短い前足がある。指の間には、小さな水かきまでついていた。\n\n「きゅる」\n\n声を出したつもりが、気の抜けた音しか出ない。\n\n近くの水たまりを覗（のぞ）くと、四角い鼻先の"
+    },
+    {
+      "id": "naver-challenge",
+      "name": "Naver Challenge League (챌린지리그)",
+      "ok": true,
+      "query": "사랑",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "15 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"내가 사랑한 건 오직 너야\", 17 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "11536 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [
+        "details: no title; empty chapter list (work 1058378)",
+        "details: no title; empty chapter list (work 1036798)"
+      ],
+      "durationMs": 9323,
+      "work": {
+        "id": "1250226",
+        "title": "내가 사랑한 건 오직 너야",
+        "chapters": 17,
+        "chapterUrl": "1",
+        "chapterTitles": [
+          "Episode 01. 달빛이 내려앉은 해안에서",
+          "Episode 02. 학생안전관리실의 알림과 특수 조항",
+          "Episode 03. 저녁 식탁 위의 이상한 기류",
+          "Episode 04. 수평선 위의 별채",
+          "Episode 05. 한정판 타르트 소동",
+          "Episode 06. 우리 사귀는 거 아니거든?!",
+          "Episode 07. 헤르쿨레스나방 소동",
+          "Episode 08. 딸기 디저트 미인대회",
+          "[외전] 꽃잎이 내리던 봄날의 기록",
+          "[외전] 기억의 시작부터 언제나 너였어",
+          "… (6 more)",
+          "Episode 13. 천하무적 손가락"
+        ]
+      },
+      "excerpt": "남태평양의 깊은 해역을 감싸는 밤공기는 습기를 머금고 있었지만 끈적이지 않았다. 젖은 모래를 쓸어 내리고 물러나는 파도 너머로 야자수 잎이 바람에 서걱거렸고, 바다 건너편 대륙 쪽 수평선에는 초고층 빌딩과 홀로그램 전광판의 불빛이 옅은 안개처럼 번져 있었다. 현대의 대륙과 남태평양의 섬은 오래전부터 하나의 생활권으로 이어져 있었다. 지하철 객실에서도, 도심"
+    },
+    {
+      "id": "qimao",
+      "name": "Qimao (七猫)",
+      "ok": true,
+      "query": "修仙",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "15 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"凡人修仙：赠送机缘，暴击返还\", 167 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "2186 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [],
+      "durationMs": 6096,
+      "work": {
+        "id": "1996719",
+        "title": "凡人修仙：赠送机缘，暴击返还",
+        "chapters": 167,
+        "chapterUrl": "17466936710001",
+        "chapterTitles": [
+          "第1章 获得机缘返还系统",
+          "第2章 拜入三河帮，暴击五枚朱果",
+          "第3章 服用朱果，武功暴增",
+          "第4章 宗门任务，击杀王衡",
+          "第5章 十倍返还《混元掌》",
+          "第6章 成为二流高手",
+          "第7章 宝剑机缘",
+          "第8章 生死擂台",
+          "第9章 神兵青龙剑",
+          "第10章 二小姐赵青青",
+          "… (156 more)",
+          "第167章 大战清风二（大结局）"
+        ]
+      },
+      "excerpt": "小腹翻江倒海。\n\n嘴里腥甜，头脑昏沉。\n\n睁开眼，叶玄发现自己躺在脏乱的街道上，周围行人服装怪异，对他指指点点。\n\n这是？\n\n一瞬间，无数记忆碎片在他脑海中浮现。\n\n他穿越了，来到一个古代世界。\n\n这具身体也叫叶玄，年纪不大十六岁。生于医药世家，年前他父母双亡，家道中落后靠前往附近的蒙山采药为生。\n\n“臭小子，交出朱果否则老子让你见识一下穿心掌的厉害。”\n\n朱果？\n\n穿心掌？\n\n叶玄对自己的穿越还"
+    },
+    {
+      "id": "royalroad",
+      "name": "Royal Road",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://www.royalroad.com/fictions/search?title=love&page=1 (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://www.royalroad.com/fictions/search?title=love&page=1 (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 43
+    },
+    {
+      "id": "spacebattles",
+      "name": "SpaceBattles",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": false,
+          "detail": "blocked: bot check / Cloudflare challenge at https://forums.spacebattles.com/search/1/?t=post&c[threadmark_categories][0]=1&c[title_only]=1&o=relevance&g=1&q=love (HTTP 403) — not bypassed"
+        },
+        "details": null,
+        "length": null,
+        "clean": null
+      },
+      "failure": "search: blocked: bot check / Cloudflare challenge at https://forums.spacebattles.com/search/1/?t=post&c[threadmark_categories][0]=1&c[title_only]=1&o=relevance&g=1&q=love (HTTP 403) — not bypassed",
+      "notes": [],
+      "durationMs": 73
+    },
+    {
+      "id": "standardebooks",
+      "name": "Standard Ebooks",
+      "ok": false,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "24 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"Wired Love\", 19 chapter(s)"
+        },
+        "length": {
+          "ok": false,
+          "detail": "41 chars (need > 2000)"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": "length: 184 chars (need > 2000) (work /ebooks/james-branch-cabell/the-line-of-love)",
+      "notes": [
+        "length: 184 chars (need > 2000) (work /ebooks/james-branch-cabell/the-line-of-love)",
+        "length: 41 chars (need > 2000) (work /ebooks/ella-cheever-thayer/wired-love)",
+        "work /ebooks/robert-louis-stevenson/poetry: SourceHttpError: Standard Ebooks couldn't find this page. It may have been removed."
+      ],
+      "durationMs": 9019,
+      "work": {
+        "id": "/ebooks/ella-cheever-thayer/wired-love",
+        "title": "Wired Love",
+        "chapters": 19,
+        "chapterUrl": "epigraph",
+        "chapterTitles": [
+          "Epigraph",
+          "Dedication",
+          "I: Sounds from a Distant “C”",
+          "II: At the Hotel Norman",
+          "III: Visible and Invisible Friends",
+          "IV: Neighborly Calls",
+          "V: Quimby Bursts Forth in Eloquence",
+          "VI: Collapse of the Romance",
+          "VII: “Goodbye”",
+          "VIII: The Feast",
+          "… (8 more)",
+          "Endnotes"
+        ]
+      },
+      "excerpt": "“The old, old story,”⁠—in a new, new way."
+    },
+    {
+      "id": "sufficientvelocity",
+      "name": "Sufficient Velocity",
+      "ok": true,
+      "query": "love",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "25 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"Would You Still Love Me? [Worm]\", 1 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "7120 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [
+        "work i-love-alnst.161001: SourceHttpError: Sufficient Velocity couldn't find this page. It may have been removed.",
+        "work exalted-building-character-concepts-from-the-media-you-love.161973: SourceHttpError: Sufficient Velocity couldn't find this page. It may have been removed."
+      ],
+      "durationMs": 6109,
+      "work": {
+        "id": "would-you-still-love-me-worm.159116",
+        "title": "Would You Still Love Me? [Worm]",
+        "chapters": 1,
+        "chapterUrl": "/posts/39142385/preview-threadmark",
+        "chapterTitles": [
+          "Chapter 1 - Part 1"
+        ]
+      },
+      "excerpt": "February 17th, 1988\n\nSan Gabriel Valley\n\nChinese New Year - Year of the dragon as it were. It was an earth dragon this time unlike the fire dragon that the little boy was told is his animal in the zod"
+    },
+    {
+      "id": "syosetu",
+      "name": "Syosetu (小説家になろう)",
+      "ok": true,
+      "query": "異世界",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "20 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"勝手に召喚！ 身代わり王女は困ります。 侍女のザマーとハピエンに転がされ？ それなら自由に生きてやる！\", 1868 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "5306 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [],
+      "durationMs": 41234,
+      "work": {
+        "id": "n2457ki",
+        "title": "勝手に召喚！ 身代わり王女は困ります。 侍女のザマーとハピエンに転がされ？ それなら自由に生きてやる！",
+        "chapters": 1868,
+        "chapterUrl": "/n2457ki/1/",
+        "chapterTitles": [
+          "＃１ ○王国王城の召喚",
+          "＃２ ○鑑定、祝賀会、ハズレ聖女",
+          "＃３ ○王城の生活が始まる",
+          "＃４ ○隠されていた記憶",
+          "＃５ ○レッスンの成果をみせる",
+          "＃６ ○身代わり→公務（式典参加）準備",
+          "＃７ ○公務：式典参加（高貴な訪問者と奇妙なうわさ）",
+          "＃８ ○２人の聖女とのお茶会と影・アサシンに注意",
+          "＃９ ○《異世界聖女召喚祝い》当日",
+          "＃１０ ○《異世界聖女召喚祝い》帰路と幸運な授かり物の振返り",
+          "… (1857 more)",
+          "＃３０５ ○亜人諸国と共和へ進む歩み（０７） 予告〔その３〕 エルムズ国！エミリア"
+        ]
+      },
+      "excerpt": "私は日本に生まれ育った一般女性、２４才。\n\n仕事が休みの時は、ラノベや漫画を読み漁っている。\n\n学生の頃から本の世界に夢中で、おしゃれはあまりしていない。\n\n髪を染めたこともない。\n\nその分本が買えるならそっちがいいから。\n\nそう聞くと眼鏡をかけた黒髪黒目の..\n\nステレオタイプな子をイメージするでしょう？\n\n私の名前はエミリア。\n\nお母さんがイギリス人のハーフ。\n\n地毛は金髪で瞳は菫色だから、初"
+    },
+    {
+      "id": "zongheng",
+      "name": "Zongheng (纵横中文网)",
+      "ok": true,
+      "query": "修仙",
+      "checks": {
+        "search": {
+          "ok": true,
+          "detail": "20 result(s)"
+        },
+        "details": {
+          "ok": true,
+          "detail": "title \"绝世凡仙\", 252 chapter(s)"
+        },
+        "length": {
+          "ok": true,
+          "detail": "2731 chars"
+        },
+        "clean": {
+          "ok": true,
+          "detail": "clean"
+        }
+      },
+      "failure": null,
+      "notes": [
+        "details: no title; empty chapter list (work 1057811)"
+      ],
+      "durationMs": 25343,
+      "work": {
+        "id": "1292942",
+        "title": "绝世凡仙",
+        "chapters": 252,
+        "chapterUrl": "74039716",
+        "chapterTitles": [
+          "第1章 修仙初选",
+          "第2章 自己录取自己",
+          "第3章 以华夏阵法轻松取胜",
+          "第4章 做人留一线",
+          "第5章 留下做下人",
+          "第6章 没道骨也能修炼",
+          "第7章 这师父有点不着调",
+          "第8章 借人",
+          "第9章 终于赚到了一笔巨款",
+          "第10章 极品道骨真是不得了",
+          "… (241 more)",
+          "第252章 又一个穿越者"
+        ]
+      },
+      "excerpt": "“叶小凡，你疯啦，那可是灵毒草，我爹说吃了会死的。”\n\n叶小凡拿着手中的灵毒草冲着阳光看了看，又看向自己的小伙伴楚明。\n\n“可是吃了它可以让我在短时间内拥有灵力，而且毒发致死的时间是七天，只要我吃了它可以通过村里的选拔，运气好在通过云海仙踪的选拔，进入仙踪成为那里的弟子，我相信有修仙者的地方肯定会有解药的，到时候我在找到解药不就行了。”\n\n叶小凡说完后毫不犹疑的直接把灵毒草塞进嘴里吃了下去。\n\n灵"
+    }
+  ]
+}
