@@ -1,0 +1,246 @@
+{
+  "schema": 3,
+  "id": "theladylovesreading",
+  "name": "The Lady Loves Reading",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://theladylovesreading.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/books",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".wbg-item:not(:has(a[href*=\"legend-of-the-female-general\"]))",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "a.wgb-item-link",
+                "get": "attr",
+                "attr": "href",
+                "regex": "theladylovesreading\\.com(/books/[^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "a.wgb-item-link img",
+                "get": "attr",
+                "attr": "alt"
+              },
+              "url": {
+                "sel": "a.wgb-item-link",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "a.wgb-item-link img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": ".loop-author a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.wbg-details-book-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".single-book-info-value a[href*=\"wbg_author_s\"]",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".wbg-details-image img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "tags": {
+                "sel": ".single-book-info-value a[href*=\"wbg_category_s\"]",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "series": {
+                "sel": ".wbg-single-button-container a",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "{series}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "first": {
+                "sel": "article h2 a, article .entry-title a",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "{first}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "toc": {
+                "sel": ".entry-content a[href*=\"/table-of-content\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "{toc}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content a[href*=\"//theladylovesreading.com/\"][href*=\"chapter\"]",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content .elementor-widget-text-editor p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

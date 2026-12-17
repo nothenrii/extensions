@@ -1,0 +1,233 @@
+{
+  "schema": 3,
+  "id": "citrusaurora",
+  "name": "Citrus Aurora",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://citrusaurora.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}&post_type=wp-manga",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".c-tabs-item__content",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".post-title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".post-title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".post-title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".tab-thumb img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": ".mg_status .summary-content",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "updated": {
+                "sel": ".post-on span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".mg_genres .summary-content a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "meta[property=\"og:title\"]",
+                "get": "attr",
+                "attr": "content"
+              },
+              "author": {
+                "sel": ".author-content a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".summary_image img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".post-content_item:has(h5:contains(\"Summary\")) p",
+                "get": "text",
+                "all": true
+              },
+              "status": {
+                "sel": ".post-content_item:has(h5:contains(\"Status\")) .summary-content",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".genres-content a, .tags-content a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/ajax/chapters/",
+            "method": "POST",
+            "body": "",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li.wp-manga-chapter",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "paid": {
+                "get": "attr",
+                "attr": "class",
+                "regex": "premium-block"
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".reading-content .text-left > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}
