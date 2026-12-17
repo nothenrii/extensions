@@ -1,0 +1,229 @@
+{
+  "schema": 3,
+  "id": "xtraordinarytl",
+  "name": "Xtra Ordinary Translations",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://xtraordinarytl.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.type-xtl_novel",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".grid1__title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novels/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".grid1__title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".grid1__title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img.novel-cover__image",
+                "get": "attr",
+                "attr": "src"
+              },
+              "tags": {
+                "sel": ".grid1__genres a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novels/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".novel-hero__heading h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".novel-facts div:has(dt:contains(\"Author\")) dd",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".novel-hero__cover img",
+                "get": "attr",
+                "attr": "src"
+              },
+              "status": {
+                "sel": ".novel-hero__badges .status-badge",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": "#novel-summary-content p",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              },
+              "tags": {
+                "sel": ".novel-hero__badges .genre-chip",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 60,
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/novels/{item.id}/?chapter-sort=oldest&chapter-page={page}",
+                  "render": "html"
+                }
+              },
+              {
+                "select": {
+                  "selector": "li.chapter-row",
+                  "as": "list",
+                  "fields": {
+                    "title": {
+                      "sel": ".chapter-row__titles",
+                      "get": "text",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": {
+                      "sel": "a.chapter-row__link",
+                      "get": "attr",
+                      "attr": "href",
+                      "resolve": true
+                    },
+                    "paid": {
+                      "sel": "a.chapter-row__link",
+                      "get": "attr",
+                      "attr": "data-chapter-lock"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".chapter-prose > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,492 @@
+{
+  "schema": 3,
+  "id": "skyworldtl",
+  "name": "Skyworld Translations",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://en.skyworldtl.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/feeds/pages/default?alt=atom&max-results=150",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry:has(link[rel=\"alternate\"])",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/p/([^/]+)\\.html",
+                "group": 1
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              },
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "content",
+                "get": "text",
+                "regex": "<img[^>]*?src=\"([^\"]+)\"",
+                "group": 1
+              },
+              "status": {
+                "sel": "content",
+                "get": "text",
+                "regex": "nsw-badge-status\">([^<]+)",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/p/{item.id}.html",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.nsw-title-ar",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".nsw-cover-container img",
+                "get": "attr",
+                "attr": "src"
+              },
+              "status": {
+                "sel": ".nsw-badge-status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": ".nsw-summary-box p",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              },
+              "tags": {
+                "sel": ".nsw-tag",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/p/{item.id}.html",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "label": {
+                "sel": "#nsw-novel-page",
+                "get": "attr",
+                "attr": "data-novel-key"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=901",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=801",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=701",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=601",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=501",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=401",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=301",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=201",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=101",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=1",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Chapter\\s*\\d[\\s\\S]*|^(?![\\s\\S]*Chapter\\s*\\d)[\\s\\S]+"
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "skyworldtl\\.com(/.+)$",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "#nsw-text-body p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

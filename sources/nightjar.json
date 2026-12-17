@@ -1,0 +1,259 @@
+{
+  "schema": 3,
+  "id": "nightjar",
+  "name": "Nightjar Reads",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://nightjarreads.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/search?q={query}&page={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "main a[href^=\"/novel/\"]:has(p)",
+            "as": "list",
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novel/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "p + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "^(.+?) ·",
+                "group": 1
+              },
+              "status": {
+                "sel": "p + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "· (\\w+) ·",
+                "group": 1
+              },
+              "chapterCount": {
+                "sel": "p + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              },
+              "tags": {
+                "sel": ".chip",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "main h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "main img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": "meta[name=\"description\"]",
+                "get": "attr",
+                "attr": "content"
+              },
+              "tags": {
+                "sel": "main a[href^=\"/browse?genre=\"]",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 60,
+            "lastPage": "last",
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/novel/{item.id}?page={page}",
+                  "render": "json",
+                  "jsonRegex": "\"free\":(\\{\"rows\":\\[.*?\\],\"page\":\\d+,\"pageCount\":\\d+[^{}]*\\})",
+                  "headers": {
+                    "RSC": "1"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "last": "pageCount"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "path": "rows",
+                  "as": "list",
+                  "fields": {
+                    "title": "title",
+                    "url": "number"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 60,
+            "lastPage": "last",
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/novel/{item.id}?ppage={page}",
+                  "render": "json",
+                  "jsonRegex": "\"premium\":(\\{\"rows\":\\[.*?\\],\"page\":\\d+,\"pageCount\":\\d+[^{}]*\\})",
+                  "headers": {
+                    "RSC": "1"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "last": "pageCount"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "path": "rows",
+                  "as": "list",
+                  "fields": {
+                    "title": "title",
+                    "url": "number",
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/{chapter.url}",
+            "render": "json",
+            "jsonRegex": "\"body\":(\\[\\{\"kind\".*?\\}\\]),\"translatorNotes\"",
+            "headers": {
+              "RSC": "1"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "as": "list",
+            "fields": {
+              "text": "lines"
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

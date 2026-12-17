@@ -1,0 +1,190 @@
+{
+  "schema": 3,
+  "id": "beautybrute",
+  "name": "Beauty Brute",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://beautybrute.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/all-pages/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content > p:has(a[href^=\"https://beautybrute.com/\"])",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "beautybrute\\.com/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.entry-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".entry-content h5:contains(\"Author:\")",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "Author:\\s*(.+)",
+                "group": 1
+              },
+              "cover": {
+                "sel": ".entry-content figure img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".entry-content",
+                "get": "html",
+                "regex": "DESCRIPTION[\\s\\S]*?</h4>([\\s\\S]*?)<(?:hr|h\\d)",
+                "group": 1,
+                "transform": [
+                  "stripTags",
+                  "trim"
+                ]
+              },
+              "tags": {
+                "sel": ".entry-content h5:contains(\"Genre\")",
+                "get": "text",
+                "regex": "Genres?:\\s*(.+)",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content a[href*=\"-chapter-\"]:not(.wp-block-button__link)",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

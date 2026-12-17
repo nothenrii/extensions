@@ -1,0 +1,263 @@
+{
+  "schema": 3,
+  "id": "nineheavens",
+  "name": "Nine Heavens",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://nineheavens.org",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novels/?q={query}&page={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.novel-card",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "h3 a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novels/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3 a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h3 a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img.cover-image",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "tags": {
+                "sel": ".novel-card-genres",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": ".stat[title$=\"chapters\"]",
+                "get": "attr",
+                "attr": "title",
+                "regex": "[\\d,]+"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novels/{item.id}/?tab=about",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "#series-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".key-values div:has(dt:contains(\"Author\")) dd",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".sx-cover img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".series-synopsis",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".key-values div:has(dt:contains(\"Translation\")) dd",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".sx-text .chip-row a.chip[href*=\"/genre/\"], .tag-list a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 80,
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/novels/{item.id}/?tab=chapters&order=oldest&page={page}",
+                  "render": "html"
+                }
+              },
+              {
+                "select": {
+                  "selector": ".sx-tiles a[href*=\"/chapter\"]:not(.is-premium)",
+                  "as": "list",
+                  "fields": {
+                    "title": {
+                      "sel": ".ct-t b",
+                      "get": "text",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": {
+                      "get": "attr",
+                      "attr": "href",
+                      "resolve": true
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "request": {
+            "url": "/novels/{item.id}/?tab=chapters&order=oldest&page=999",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".sx-tiles a.is-premium[href*=\"/chapter\"]",
+            "as": "list",
+            "fields": {
+              "title": {
+                "sel": ".ct-t b",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "paid": {
+                "get": "attr",
+                "attr": "class",
+                "regex": "is-premium"
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".reader-body > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

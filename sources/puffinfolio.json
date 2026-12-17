@@ -1,0 +1,204 @@
+{
+  "schema": 3,
+  "id": "puffinfolio",
+  "name": "PuffinFolio",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.puffinfolio.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/browse",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "main a[href^=\"/novel/\"]",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novel/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": "img + span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "span + span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "^\\d+"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "main h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "main img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": "main h1 ~ div span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": "main p.text-ink-soft.leading-relaxed",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "main li a[href*=\"/chapter/\"]",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "span",
+                "get": "html",
+                "regex": "</span>([^<]+)",
+                "group": 1,
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "main p:not([class])",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

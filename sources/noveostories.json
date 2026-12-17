@@ -1,0 +1,222 @@
+{
+  "schema": 3,
+  "id": "noveostories",
+  "name": "Noveo Stories",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://noveostories.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}&post_type=series",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a.card[href*=\"/series/\"]",
+            "as": "list",
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".card-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".cover img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": ".card-meta",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(Ongoing|Completed|Hiatus)"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".series-hero-body h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".series-hero .cover img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": "#synopsis > p",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".series-date",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "·\\s*(.+)$",
+                "group": 1
+              },
+              "tags": {
+                "sel": ".series-tags a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".ch-list li",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": ".ch-name",
+                "get": "html",
+                "regex": "^([^<]+)",
+                "group": 1,
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "paid": {
+                "sel": ".ch-lock",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.reader .prose p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

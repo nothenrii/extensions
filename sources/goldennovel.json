@@ -1,0 +1,243 @@
+{
+  "schema": 3,
+  "id": "goldennovel",
+  "name": "Golden Novel",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://goldennovel.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?s={query}&paged={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.np-novel-card",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".np-novel-card__title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/category/[^/]+/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".np-novel-card__title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".np-novel-card__title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "author": {
+                "sel": ".np-novel-card__author",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "img.np-cover-img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".np-novel-card__excerpt",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "status": {
+                "sel": ".np-badge",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "words": {
+                "sel": ".np-meta-item:contains(\"words\")",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".np-novel-card__genre",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?category_name={item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".np-novel__title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".np-novel__facts li:contains(\"Author\") a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "img[alt$=\"cover\"]",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".np-novel__synopsis .np-prose p:not(.np-novel__original)",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".np-novel__facts .np-badge",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "words": {
+                "sel": ".np-novel__facts li:contains(\"Words\")",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "[\\d,]+"
+              },
+              "tags": {
+                "sel": ".np-novel__facts li:contains(\"Genres\") a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 80,
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/?category_name={item.id}&chpage={page}",
+                  "render": "html"
+                }
+              },
+              {
+                "select": {
+                  "selector": "a.np-toc__link",
+                  "as": "list",
+                  "fields": {
+                    "title": {
+                      "get": "text",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": {
+                      "get": "attr",
+                      "attr": "href",
+                      "resolve": true
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".np-chapter__content p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

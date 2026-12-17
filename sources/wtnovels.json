@@ -1,0 +1,218 @@
+{
+  "schema": 3,
+  "id": "wtnovels",
+  "name": "WTNovels",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.wtnovels.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/search/?s={query}&page={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.wtnf-card:has(.wtnf-card__title a[href*=\"/novels/\"])",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".wtnf-card__title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novels/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".wtnf-card__title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".wtnf-card__title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".wtnf-card__media img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": ".wtnf-novel-status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novels/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.wtnf-novel-hero__title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".wtnf-novel-rail-meta__row:has(dt:contains(\"Author\")) dd",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".wtnf-novel-hero__cover img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": ".wtnf-novel-rail-meta__row:has(dt:contains(\"Translation Status\")) dd",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": "#wtnf-novel-summary-body p",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novels/{item.id}/chapters/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.wtapp-novel-chapter-card",
+            "as": "list",
+            "fields": {
+              "title": {
+                "sel": ".wtapp-novel-chapter-card__title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "paid": {
+                "get": "attr",
+                "attr": "class",
+                "regex": "is-locked"
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".wtapp-reader-prose p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

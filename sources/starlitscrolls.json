@@ -1,0 +1,458 @@
+{
+  "schema": 3,
+  "id": "starlitscrolls",
+  "name": "Starlit Scrolls",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.starlitscrolls.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/feeds/pages/default?alt=atom&max-results=150",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry:has(link[rel=\"alternate\"])",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/p/([^/]+)\\.html",
+                "group": 1
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              },
+              "title": {
+                "sel": "content",
+                "get": "text",
+                "regex": "<header class=\"nlp__header\">\\s*<h1>([^<]+)",
+                "group": 1,
+                "transform": [
+                  "decodeEntities",
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "content",
+                "get": "text",
+                "regex": "nlp__cover-img\"[^>]*?src=\"([^\"]+)\"",
+                "group": 1
+              },
+              "status": {
+                "sel": "content",
+                "get": "text",
+                "regex": "nlp__status--(\\w+)",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/p/{item.id}.html",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".nlp__header h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "img.nlp__cover-img",
+                "get": "attr",
+                "attr": "src"
+              },
+              "status": {
+                "sel": ".nlp__status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": ".nlp__synopsis p",
+                "get": "text",
+                "all": true,
+                "transform": [
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/p/{item.id}.html",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "label": {
+                "sel": "#nlp-chapter-list",
+                "get": "attr",
+                "attr": "data-novel-label"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=901",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=801",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=701",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=601",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=501",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=401",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=301",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=201",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=101",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/feeds/posts/summary/-/{label}?alt=atom&max-results=100&start-index=1",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "entry",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": "title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "link[rel=\"alternate\"]",
+                "get": "attr",
+                "attr": "href"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".chapter__body p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "schema": 3,
+  "id": "dewdroptl",
+  "name": "DewdropTL",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://dewdroptl.in",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}&post_type=fcn_story",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li.card:has(a[href*=\"/story/\"])",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".card__title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/story/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".card__title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".card__title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".card__image img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".card__content > div > span:not(.card__by-author)",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "status": {
+                "sel": ".card__footer-status[class*=\"_\"]:not(:has([title=\"Total Words\"]))",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "words": {
+                "sel": ".card__footer-status:has([title=\"Total Words\"])",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": ".card__footer-chapters",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "updated": {
+                "sel": ".card__footer-modified-date",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "rating": {
+                "sel": ".rating-letter-label > span:first-child",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".card__tag-list a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/story/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".story__identity-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".story__thumbnail-image",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".story__summary",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".story__status",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "words": {
+                "sel": ".story__words",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "rating": {
+                "sel": ".story__rating",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".story__taxonomies a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/story/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li.chapter-group__list-item:has(a.chapter-group__list-item-link)",
+            "as": "list",
+            "fields": {
+              "title": {
+                "sel": "a.chapter-group__list-item-link",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a.chapter-group__list-item-link",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "words": {
+                "sel": ".chapter-group__list-item-words",
+                "get": "text",
+                "regex": "[\\d,]+"
+              },
+              "protected": {
+                "get": "attr",
+                "attr": "class",
+                "regex": "_password"
+              },
+              "premium": {
+                "sel": ".premium-badge",
+                "get": "text",
+                "regex": "\\d+"
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "protected",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "premium",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "#chapter-content .chapter-formatting > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

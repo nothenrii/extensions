@@ -1,0 +1,529 @@
+{
+  "schema": 3,
+  "id": "woopread",
+  "name": "WoopRead",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://woopread.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/browse?page=1",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/browse?page=2",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/browse?page=3",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/browse?page=4",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/browse?page=5",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/browse?page=6",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "a[href^=\"/series/\"]:has(h3)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h3",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": "h3 + p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "chapterCount": {
+                "sel": "h3 ~ div",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "main h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "main div:has(> span:first-child:contains(\"Author:\")) > span:last-child",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "status": {
+                "sel": "main div:has(> span:first-child:contains(\"Status:\")) > span:last-child",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "main img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "tags": {
+                "sel": "main a[href^=\"/browse?genres=\"]",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/series/{item.id}",
+            "render": "json",
+            "jsonRegex": "(\\{\"sanitizedHtml\":\"(?:[^\"\\\\]|\\\\.)*\"\\})",
+            "headers": {
+              "RSC": "1"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "as": "one",
+            "fields": {
+              "summary": {
+                "path": "sanitizedHtml",
+                "transform": [
+                  "stripTags",
+                  "decodeEntities",
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}",
+            "render": "json",
+            "jsonRegex": "\"chapters\":(\\[\\{\"id\":.*?\\}\\])",
+            "headers": {
+              "RSC": "1"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "as": "list",
+            "fields": {
+              "title": "title",
+              "url": "slug"
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "div.text-pretty",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

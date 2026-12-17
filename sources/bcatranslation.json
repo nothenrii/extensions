@@ -1,0 +1,206 @@
+{
+  "schema": 3,
+  "id": "bcatranslation",
+  "name": "Bcat00",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://bcatranslation.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}&post_type=wp-manga",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".bcat-dg-card",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".bcat-dg-title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novel/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".bcat-dg-title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".bcat-dg-title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img.bcat-dg-img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "chapterCount": {
+                "sel": ".bcat-dg-meta",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "(\\d+) chapters",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".post-title h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "meta[property=\"og:image\"]",
+                "get": "attr",
+                "attr": "content"
+              },
+              "summary": {
+                "sel": ".description-summary .summary__content",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".post-content_item:has(h5:contains(\"Status\")) .summary-content",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".genres-content a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 60,
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/novel/{item.id}/ajax/chapters/?t={page}",
+                  "method": "POST",
+                  "body": "",
+                  "render": "html"
+                }
+              },
+              {
+                "select": {
+                  "selector": "li.wp-manga-chapter:has(a:not([href=\"#\"]))",
+                  "as": "list",
+                  "fields": {
+                    "title": {
+                      "sel": "a",
+                      "get": "text",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": {
+                      "sel": "a",
+                      "get": "attr",
+                      "attr": "href",
+                      "resolve": true
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".reading-content .text-left p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

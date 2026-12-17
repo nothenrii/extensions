@@ -1,0 +1,227 @@
+{
+  "schema": 3,
+  "id": "readrift",
+  "name": "ReadRift",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://readrift.net",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 1
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/api/v1/books/?search={query}&page={page}",
+            "render": "json",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "path": "results",
+            "as": "list",
+            "fields": {
+              "id": "slug",
+              "title": "title",
+              "url": {
+                "template": "/book/{id}"
+              },
+              "cover": "photo",
+              "author": "author.title",
+              "status": "translation_status",
+              "chapterCount": "chapter_count",
+              "updated": "time_updated"
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/api/v1/books/{item.id}/",
+            "render": "json",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "as": "one",
+            "fields": {
+              "title": "title",
+              "author": "author.title",
+              "cover": "photo",
+              "status": "translation_status",
+              "summary": {
+                "path": "description",
+                "transform": [
+                  "stripTags",
+                  "decodeEntities",
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/api/v1/books/{item.id}/",
+            "render": "json",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "jsonSelect": {
+            "as": "one",
+            "fields": {
+              "book": "id"
+            }
+          }
+        },
+        {
+          "paginate": {
+            "page": {
+              "from": 1
+            },
+            "max": 100,
+            "lastPage": "last",
+            "pipeline": [
+              {
+                "request": {
+                  "url": "/api/v1/books/{book}/chapters/?limit=100&page={page}",
+                  "render": "json",
+                  "headers": {
+                    "Accept": "application/json"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "last": "total_pages"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "path": "results",
+                  "as": "list",
+                  "match": {
+                    "fields": [
+                      "paid"
+                    ],
+                    "text": "true"
+                  },
+                  "fields": {
+                    "num": "chapter_num",
+                    "name": "title",
+                    "paid": "is_paid",
+                    "title": {
+                      "template": "Chapter {num} {name}",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": "id"
+                  }
+                }
+              },
+              {
+                "jsonSelect": {
+                  "path": "results",
+                  "as": "list",
+                  "match": {
+                    "fields": [
+                      "paid"
+                    ],
+                    "text": "false"
+                  },
+                  "fields": {
+                    "num": "chapter_num",
+                    "name": "title",
+                    "paid": "is_paid",
+                    "title": {
+                      "template": "Chapter {num} {name}",
+                      "transform": [
+                        "collapseWs"
+                      ]
+                    },
+                    "url": "id",
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/api/v1/books/chapter/{chapter.url}/",
+            "render": "html",
+            "headers": {
+              "Accept": "application/json"
+            }
+          }
+        },
+        {
+          "select": {
+            "selector": "p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}
