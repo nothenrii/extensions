@@ -1,0 +1,39 @@
+{
+  "schema": 3,
+  "id": "wikisource",
+  "name": "Wikisource",
+  "kind": "book",
+  "lang": "en",
+  "baseUrl": "https://en.wikisource.org",
+  "userAgent": "ebook-reader/1.0",
+  "downloadHosts": ["ws-export.wmcloud.org"],
+  "capabilities": {
+    "search": { "pipeline": [
+      { "request": { "url": "/w/api.php?action=query&list=search&srsearch={query}+-incategory%3ASubpages+-incategory%3A%22Versions+pages%22+-incategory%3A%22Translations+pages%22+-incategory%3A%22Disambiguation+pages%22&srnamespace=0&srlimit=50&srprop=&format=json&formatversion=2", "render": "json" } },
+      { "jsonSelect": { "path": "query.search", "as": "list", "fields": {
+        "id": "pageid",
+        "title": { "path": "title", "transform": ["collapseWs"] },
+        "url": { "template": "https://en.wikisource.org/wiki/?curid={id}" }
+      } } },
+      { "emit": { "as": "results" } }
+    ] },
+    "details": { "pipeline": [
+      { "request": { "url": "/wiki/?curid={item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "title": { "sel": "h1#firstHeading", "get": "text", "transform": ["collapseWs"] },
+        "author": { "sel": "#ws-author", "get": "text", "transform": ["collapseWs"] },
+        "cover": { "sel": "meta[property=\"og:image\"]", "get": "attr", "attr": "content" },
+        "tags": { "sel": "#mw-normal-catlinks li a", "get": "text", "all": true, "transform": ["trim"] }
+      } } },
+      { "emit": { "as": "work" } }
+    ] },
+    "content": { "pipeline": [
+      { "request": { "url": "/wiki/?curid={item.id}", "render": "html" } },
+      { "select": { "selector": "html", "as": "one", "fields": {
+        "file": { "sel": "#wikisource-download-epub a", "get": "attr", "attr": "href" }
+      } } },
+      { "request": { "url": "{file}", "render": "binary" } },
+      { "emit": { "as": "epub" } }
+    ] }
+  }
+}
