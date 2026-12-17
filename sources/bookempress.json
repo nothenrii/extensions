@@ -1,0 +1,198 @@
+{
+  "schema": 3,
+  "id": "bookempress",
+  "name": "Book Empress",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://bookempress.org",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?s={query}&post_type=novel&vpage={page}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.vui-card",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".vui-card-title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novel/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".vui-card-title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".vui-card-title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".vui-cover img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.vui-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".vui-novel-cover img",
+                "get": "attr",
+                "attr": "data-src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".vui-summary",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "tags": {
+                "sel": ".vui-genres a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "first": {
+                "sel": ".vui-actions a[href*=\"/chapter/\"]",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "{first}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "nav:has(~ article.vui-entry) select option[value*=\"/chapter/\"]",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "value",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.vui-entry p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "schema": 3,
+  "id": "futiledevices",
+  "name": "Futile Devices Scans",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://futiledevices.blog",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/all-projects/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li.wp-block-post:has(.fd-card)",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": ".wp-block-post-title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "futiledevices\\.blog/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".wp-block-post-title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".wp-block-post-title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".wp-block-post-featured-image img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "tags": {
+                "sel": ".wp-block-post-excerpt__excerpt",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".entry-content h1, .wp-block-post-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".fd-cover-front img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "author": {
+                "sel": ".entry-content",
+                "get": "text",
+                "regex": "[^\\n]*·[^\\n]*·",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": ".entry-content",
+                "get": "html",
+                "regex": "Synopsis</h2>([\\s\\S]*?)<(?:h2|details)",
+                "group": 1,
+                "transform": [
+                  "stripTags",
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".entry-content",
+                "get": "text",
+                "regex": "\\b(ONGOING|COMPLETED?|UPCOMING|HIATUS)\\b"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content a[href*=\"futiledevices.blog/20\"]",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content > p, .entry-content > blockquote > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "^(?!\\s*(?:←|Previous Chapter|Main Page|Next Chapter))[\\s\\S]+"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

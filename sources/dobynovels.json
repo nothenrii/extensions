@@ -1,0 +1,249 @@
+{
+  "schema": 3,
+  "id": "dobynovels",
+  "name": "Doby Novels",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://dobynovels.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.maindet",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "h2 a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h2 a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h2 a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".mdthumb img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".contexcerpt",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".mdgenre a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".sertoinfo h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".sertoauth a[href*=\"/writer/\"]",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".sertothumb img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": "#synopsis-content",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "status": {
+                "sel": ".sertostat span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "tags": {
+                "sel": ".sertogenre a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".eplister ul.scrollable-list:last-of-type li",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": ".epl-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "select": {
+            "selector": ".eplister ul.scrollable-list:not(:last-of-type) li",
+            "as": "list",
+            "reverse": true,
+            "fields": {
+              "title": {
+                "sel": ".epl-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "paid": {
+                "get": "attr",
+                "attr": "data-id"
+              }
+            }
+          }
+        },
+        {
+          "follow": {
+            "urlFrom": "paid",
+            "pipeline": [
+              {
+                "jsonSelect": {
+                  "as": "one",
+                  "fields": {
+                    "locked": {
+                      "template": "1"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".epcontent > p, .epcontent > .ln-clean-content > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

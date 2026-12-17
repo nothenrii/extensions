@@ -1,0 +1,194 @@
+{
+  "schema": 3,
+  "id": "secondlife",
+  "name": "Second Life Translations",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://secondlifetranslations.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/page/{page}/?s={query}&post_type=novel",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.type-novel",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": ".search-entry-title a, .entry-title a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/novel/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": ".search-entry-title a, .entry-title a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": ".search-entry-title a, .entry-title a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".search-entry-summary",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": ".noveltitle h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": ".novelcontent",
+                "get": "html",
+                "regex": "Author:\\s*</strong>([^<]*)",
+                "group": 1,
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "img.novelcover",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": ".novelcontent > p span span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": ".novel-entry-content",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              },
+              "tags": {
+                "sel": ".novelgenres a",
+                "get": "text",
+                "all": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/novel/{item.id}/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "#content div > a[href^=\"https://secondlifetranslations.com/\"]:not(.startreadingbtn):not([href*=\"/novel/\"]):not([href*=\"/author/\"]):not([href*=\"/genres/\"]):not([href*=\"/login\"])",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article .entry-content > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

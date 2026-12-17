@@ -1,0 +1,193 @@
+{
+  "schema": 3,
+  "id": "nobadnovel",
+  "name": "No Bad Novel",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://www.nobadnovel.com",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/page/{page}?keyword={query}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "div:has(> h4 a[href*=\"/series/\"])",
+            "as": "list",
+            "fields": {
+              "id": {
+                "sel": "h4 a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/series/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h4 a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h4 a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": "img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": "a > span",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "main h1",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "author": {
+                "sel": "main a[href*=\"author=\"]",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": "main img",
+                "get": "attr",
+                "attr": "src",
+                "resolve": true
+              },
+              "status": {
+                "sel": "main .badge",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "summary": {
+                "sel": "#intro .content",
+                "get": "text",
+                "transform": [
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/series/{item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "#chapter-list ol.chapter-list li a",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "p.para",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}

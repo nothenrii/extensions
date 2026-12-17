@@ -1,0 +1,233 @@
+{
+  "schema": 3,
+  "id": "midnightrambles",
+  "name": "Midnight Rambles",
+  "kind": "fiction",
+  "lang": "en",
+  "baseUrl": "https://midnightrambles.in",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+  "rateLimit": {
+    "perHost": 0.5
+  },
+  "challenge": {
+    "mode": "auto"
+  },
+  "capabilities": {
+    "search": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "li:has(> a[href*=\"midnightrambles.in/20\"]:not([href*=\"-ch-\"]))",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/\\d{4}/\\d{2}/\\d{2}/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "url": "/translations/",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "article.sticky:not(:has(h2 a[href*=\"/5-big-shots-kneeled-and-called-me-mom-5bkcm/\"])):not(:has(h2 a[href*=\"/addicted-pampering-you-the-mysterious-pampered-wife-of-the-military-ye-apy/\"])):not(:has(h2 a[href*=\"/gourmet-live-room-glr-bl/\"])):not(:has(h2 a[href*=\"/i-have-seven-big-brothers-ihsb/\"])):not(:has(h2 a[href*=\"/jun-ye-cant-help-but-tease-his-wife-jhtw/\"])):not(:has(h2 a[href*=\"/kiss-husband-sweet-wife-is-a-little-crisp/\"])):not(:has(h2 a[href*=\"/major-generals-smart-and-gorgeous-wife-mgsgw/\"])):not(:has(h2 a[href*=\"/rebirth-of-the-craziest-female-student-rcfs/\"])):not(:has(h2 a[href*=\"/rebirth-of-the-national-male-god/\"])):not(:has(h2 a[href*=\"/what-to-do-when-the-campus-idol-is-too-overbearing-wtdwco/\"]))",
+            "as": "list",
+            "match": {
+              "fields": [
+                "title"
+              ],
+              "text": "{query}",
+              "pageSize": 30
+            },
+            "fields": {
+              "id": {
+                "sel": "h2 a",
+                "get": "attr",
+                "attr": "href",
+                "regex": "/\\d{4}/\\d{2}/\\d{2}/([^/?#]+)",
+                "group": 1
+              },
+              "title": {
+                "sel": "h2 a",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "sel": "h2 a",
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              },
+              "cover": {
+                "sel": ".post-thumbnail img",
+                "get": "attr",
+                "attr": "data-src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".entry-content p",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "^(?:Description\\s*)?([\\s\\S]*?)(?:…|$)",
+                "group": 1
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "results"
+          }
+        }
+      ]
+    },
+    "details": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?name={item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": "html",
+            "as": "one",
+            "fields": {
+              "title": {
+                "sel": "h1.entry-title",
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "cover": {
+                "sel": ".entry-content img",
+                "get": "attr",
+                "attr": "data-src",
+                "resolve": true
+              },
+              "summary": {
+                "sel": ".entry-content",
+                "get": "html",
+                "regex": "Description[\\s\\S]*?</p>([\\s\\S]*?)(?:NU Link|Schedule|Table of Contents)",
+                "group": 1,
+                "transform": [
+                  "stripTags",
+                  "trim"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "work"
+          }
+        }
+      ]
+    },
+    "chapters": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "/?name={item.id}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content a[href*=\"midnightrambles.in/20\"]:not([href*=\"share=\"])",
+            "as": "list",
+            "fields": {
+              "title": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ]
+              },
+              "url": {
+                "get": "attr",
+                "attr": "href",
+                "resolve": true
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "chapters"
+          }
+        }
+      ]
+    },
+    "chapterContent": {
+      "pipeline": [
+        {
+          "request": {
+            "url": "{chapter.url}",
+            "render": "html"
+          }
+        },
+        {
+          "select": {
+            "selector": ".entry-content > p",
+            "as": "list",
+            "fields": {
+              "text": {
+                "get": "text",
+                "transform": [
+                  "collapseWs"
+                ],
+                "regex": "^(?!\\s*(?:Translator:|Editor:|Advanced? chapters available|You can buy me a ko-fi|[Oo]r become a [Pp]atron|Discord Server Link|If you support me|I’ll be able to post more|Guys, ads are my|Previous\\b|Next\\b|Table of Contents))[\\s\\S]+"
+              }
+            }
+          }
+        },
+        {
+          "emit": {
+            "as": "prose"
+          }
+        }
+      ]
+    }
+  }
+}
