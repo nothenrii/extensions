@@ -66,11 +66,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }
@@ -127,11 +124,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }
@@ -188,11 +182,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }
@@ -249,11 +240,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }
@@ -310,11 +298,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }
@@ -371,11 +356,8 @@
               },
               "chapterCount": {
                 "sel": "h3 ~ div",
-                "get": "text",
-                "transform": [
-                  "collapseWs"
-                ],
-                "regex": "(\\d+) chapters",
+                "get": "html",
+                "regex": "<span>(\\d+)</span><span class=\"sr-only\"> chapters",
                 "group": 1
               }
             }

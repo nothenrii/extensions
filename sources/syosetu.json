@@ -35,8 +35,11 @@
       { "emit": { "as": "work" } }
     ] },
     "chapters": { "pipeline": [
-      { "paginate": { "page": { "from": 1 }, "max": 100, "pipeline": [
+      { "paginate": { "page": { "from": 1 }, "max": 100, "lastPage": "last", "pipeline": [
         { "request": { "url": "/{item.id}/?p={page}", "render": "html" } },
+        { "select": { "selector": "html", "as": "one", "fields": {
+          "last": { "get": "html", "regex": "(?:\\?p=(?=\\d+\" class=\"c-pager__item c-pager__item--last\")|^(?![\\s\\S]*c-pager__item)[\\s\\S]*?href=\"/n\\w+/(?=1/\"))(\\d+)", "group": 1 }
+        } } },
         { "select": { "selector": ".p-eplist__sublist a.p-eplist__subtitle", "as": "list", "fields": {
           "title": { "get": "text", "transform": ["collapseWs"] },
           "url": { "get": "attr", "attr": "href", "regex": "/n\\w+/\\d+/" }
